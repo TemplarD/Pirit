@@ -1,78 +1,67 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { requireAuth } from '@/lib/auth-guard'
+import { readJson, componentCreateSchema } from '@/lib/validation'
+import { prismaErrorResponse } from '@/lib/http-errors'
 
-// GET /api/components - Получить все компоненты
+// GET /api/components — компоненты конструктора
 export async function GET(request: NextRequest) {
+  const params = new URL(request.url).searchParams
+  const category = params.get('category')
+  const active = params.get('active')
+
+  const where: Record<string, unknown> = {}
+  if (category && category !== 'all') where.category = category
+  if (active !== null && active !== '') where.active = active === 'true'
+
   try {
-    const { searchParams } = new URL(request.url)
-    const category = searchParams.get('category')
-    const active = searchParams.get('active')
-
-    const where: any = {}
-
-    if (category && category !== 'all') {
-      where.category = category
-    }
-
-    if (active !== null && active !== undefined) {
-      where.active = active === 'true'
-    }
-
     const components = await prisma.component.findMany({
       where,
-      include: {
-        assemblyNodes: true
-      },
-      orderBy: [
-        { category: 'asc' },
-        { sortOrder: 'asc' }
-      ]
+      include: { assemblyNodes: true },
+      orderBy: [{ category: 'asc' }, { sortOrder: 'asc' }],
     })
-
     return NextResponse.json({ data: components })
   } catch (error) {
-    console.error('Components GET error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось получить компоненты')
   }
 }
 
-// POST /api/components - Создать компонент
+// POST /api/components — создание (только администратор)
 export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json()
+  const gate = await requireAuth(request)
+  if (gate.response) return gate.response
 
+  const parsed = await readJson(request, componentCreateSchema)
+  if (!parsed.ok) return parsed.response
+  const d = parsed.data
+
+  try {
     const component = await prisma.component.create({
       data: {
-        name: body.name,
-        slug: body.slug,
-        category: body.category,
-        description: body.description,
-        model3DUrl: body.model3DUrl,
-        thumbnailUrl: body.thumbnailUrl,
-        position: body.position,
-        rotation: body.rotation,
-        scale: body.scale,
-        specifications: body.specifications || {},
-        price: body.price,
-        stock: body.stock || 0,
-        compatibleWith: body.compatibleWith || [],
-        active: body.active !== false,
-        isDefault: body.isDefault || false,
+        name: d.name,
+        nameEn: d.nameEn ?? null,
+        slug: d.slug,
+        category: d.category,
+        description: d.description ?? null,
+        descriptionEn: d.descriptionEn ?? null,
+        model3DUrl: d.model3DUrl ?? null,
+        thumbnailUrl: d.thumbnailUrl ?? null,
+        position: d.position ?? undefined,
+        rotation: d.rotation ?? undefined,
+        scale: d.scale ?? undefined,
+        specifications: d.specifications ?? {},
+        price: d.price,
+        stock: d.stock ?? 0,
+        compatibleWith: d.compatibleWith ?? [],
+        active: d.active ?? true,
+        isDefault: d.isDefault ?? false,
+        sortOrder: d.sortOrder ?? 0,
       },
-      include: {
-        assemblyNodes: true
-      }
+      include: { assemblyNodes: true },
     })
 
     return NextResponse.json({ data: component }, { status: 201 })
   } catch (error) {
-    console.error('Components POST error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось создать компонент')
   }
 }

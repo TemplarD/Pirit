@@ -1,136 +1,81 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma, cacheSet, cacheGet } from '@/lib/db'
+import { prisma } from '@/lib/db'
+import { cacheGet, cacheSet, cacheInvalidate } from '@/lib/cache'
+import { requireAuth, isAdminRequest } from '@/lib/auth-guard'
+import { readJson, serviceCreateSchema } from '@/lib/validation'
+import { prismaErrorResponse } from '@/lib/http-errors'
 
-// GET /api/services - Получить все услуги
+// GET /api/services — список услуг
 export async function GET(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url)
-    const category = searchParams.get('category')
-    const featured = searchParams.get('featured')
-    const page = parseInt(searchParams.get('page') || '1')
-    const limit = parseInt(searchParams.get('limit') || '10')
+  const params = new URL(request.url).searchParams
+  const category = params.get('category')
+  const featured = params.get('featured')
+  const page = Math.max(1, Number(params.get('page') || '1') || 1)
+  const limit = Math.min(100, Math.max(1, Number(params.get('limit') || '12') || 12))
 
-    // Кэш ключ
-    const cacheKey = `services:${category}:${featured}:${page}:${limit}`
-    
-    // Пробуем получить из кэша
+  const admin = await isAdminRequest(request)
+  const where: Record<string, unknown> = admin ? {} : { active: true, displayOnSite: true }
+  if (category && category !== 'all') where.category = category
+  if (featured === 'true') where.featured = true
+
+  const cacheKey = admin ? null : `services:${category || 'all'}:${featured || 'all'}:${page}:${limit}`
+  if (cacheKey) {
     const cached = await cacheGet(cacheKey)
-    if (cached) {
-      return NextResponse.json(cached)
-    }
+    if (cached) return NextResponse.json(cached)
+  }
 
-    // Фильтры
-    const where: any = {
-      active: true,
-      displayOnSite: true
-    }
-
-    if (category && category !== 'all') {
-      where.category = category
-    }
-
-    if (featured === 'true') {
-      where.featured = true
-    }
-
-    // Запрос в БД
+  try {
     const [services, total] = await Promise.all([
       prisma.service.findMany({
         where,
-        orderBy: [
-          { sortOrder: 'asc' },
-          { createdAt: 'desc' }
-        ],
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
         skip: (page - 1) * limit,
-        take: limit
+        take: limit,
       }),
-      prisma.service.count({ where })
+      prisma.service.count({ where }),
     ])
 
     const result = {
       data: services,
-      pagination: {
-        page,
-        limit,
-        total,
-        pages: Math.ceil(total / limit)
-      }
+      pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
     }
 
-    // Сохраняем в кэш на 5 минут
-    await cacheSet(cacheKey, result, 300)
-
+    if (cacheKey) await cacheSet(cacheKey, result, 120)
     return NextResponse.json(result)
   } catch (error) {
-    console.error('Services GET error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось получить услуги')
   }
 }
 
-// POST /api/services - Создать услугу (только для админа)
+// POST /api/services — создание (только администратор)
 export async function POST(request: NextRequest) {
+  const gate = await requireAuth(request)
+  if (gate.response) return gate.response
+
+  const parsed = await readJson(request, serviceCreateSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const body = await request.json()
-    
     const service = await prisma.service.create({
       data: {
-        name: body.name,
-        slug: body.slug,
-        description: body.description,
-        price: body.price,
-        category: body.category || 'diagnostics',
-        icon: body.icon,
-        duration: body.duration,
-        warranty: body.warranty || false,
-        featured: body.featured || false,
-        active: body.active !== false,
-        displayOnSite: body.displayOnSite !== false,
-        sortOrder: body.sortOrder || 0
-      }
+        name: parsed.data.name,
+        slug: parsed.data.slug,
+        description: parsed.data.description || '',
+        price: parsed.data.price,
+        category: parsed.data.category || 'diagnostics',
+        icon: parsed.data.icon || null,
+        duration: parsed.data.duration || null,
+        warranty: parsed.data.warranty ?? false,
+        featured: parsed.data.featured ?? false,
+        active: parsed.data.active ?? true,
+        displayOnSite: parsed.data.displayOnSite ?? true,
+        sortOrder: parsed.data.sortOrder ?? 0,
+      },
     })
 
-    // Очищаем кэш
-    await cacheSet('services:*', null, 1)
-
-    return NextResponse.json(service, { status: 201 })
+    await cacheInvalidate('services:')
+    return NextResponse.json({ data: service }, { status: 201 })
   } catch (error) {
-    console.error('Services POST error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
-  }
-}
-
-// DELETE /api/services/[id] - Удалить услугу (только для админа)
-export async function DELETE(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url)
-    const id = searchParams.get('id') || request.url.split('/').pop()
-    
-    if (!id) {
-      return NextResponse.json(
-        { error: 'Service ID is required' },
-        { status: 400 }
-      )
-    }
-
-    await prisma.service.delete({
-      where: { id }
-    })
-
-    // Очищаем кэш
-    await cacheSet('services:*', null, 1)
-
-    return NextResponse.json({ success: true })
-  } catch (error) {
-    console.error('Services DELETE error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось создать услугу')
   }
 }

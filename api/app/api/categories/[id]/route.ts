@@ -1,74 +1,72 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { cacheInvalidate } from '@/lib/cache'
+import { requireAuth } from '@/lib/auth-guard'
+import { readJson, categoryUpdateSchema } from '@/lib/validation'
+import { prismaErrorResponse } from '@/lib/http-errors'
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+type Params = { params: { id: string } }
+
+// GET /api/categories/[id] — категория с товарами
+export async function GET(_request: NextRequest, { params }: Params) {
   try {
     const category = await prisma.category.findUnique({
       where: { id: params.id },
       include: {
         products: {
-          select: { id: true, name: true }
-        }
-      }
+          where: { active: true, displayOnSite: true },
+          select: { id: true, name: true, slug: true, price: true, imageUrl: true },
+        },
+      },
     })
 
     if (!category) {
-      return NextResponse.json(
-        { error: 'Category not found' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'Категория не найдена' }, { status: 404 })
     }
 
     return NextResponse.json({ data: category })
   } catch (error) {
-    console.error('Category GET by ID Error:', error)
-    return NextResponse.json(
-      { error: 'Failed to fetch category' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось получить категорию')
   }
 }
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+// PUT /api/categories/[id] — обновление (только администратор)
+export async function PUT(request: NextRequest, { params }: Params) {
+  const gate = await requireAuth(request)
+  if (gate.response) return gate.response
+
+  const parsed = await readJson(request, categoryUpdateSchema)
+  if (!parsed.ok) return parsed.response
+  const d = parsed.data
+
   try {
-    const body = await request.json()
-    
     const category = await prisma.category.update({
       where: { id: params.id },
-      data: body
+      data: {
+        ...(d.name !== undefined && { name: d.name }),
+        ...(d.slug !== undefined && { slug: d.slug }),
+        ...(d.description !== undefined && { description: d.description ?? null }),
+      },
     })
 
+    await cacheInvalidate('categories:')
     return NextResponse.json({ data: category })
   } catch (error) {
-    console.error('Category PUT Error:', error)
-    return NextResponse.json(
-      { error: 'Failed to update category' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось обновить категорию')
   }
 }
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
-  try {
-    await prisma.category.delete({
-      where: { id: params.id }
-    })
+// DELETE /api/categories/[id] — удаление (только администратор)
+export async function DELETE(request: NextRequest, { params }: Params) {
+  const gate = await requireAuth(request)
+  if (gate.response) return gate.response
 
+  try {
+    await prisma.category.delete({ where: { id: params.id } })
+    await cacheInvalidate('categories:')
+    await cacheInvalidate('products:')
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error('Category DELETE Error:', error)
-    return NextResponse.json(
-      { error: 'Failed to delete category' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось удалить категорию')
   }
 }

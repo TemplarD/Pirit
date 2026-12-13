@@ -1,65 +1,61 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { requireAuth } from '@/lib/auth-guard'
+import { readJson, configCreateSchema } from '@/lib/validation'
+import { prismaErrorResponse } from '@/lib/http-errors'
 
-// GET /api/configs - Получить конфигурации
+// GET /api/configs — сохранённые конфигурации конструктора
+// Публично отдаём только пресеты и публичные конфигурации, админ видит всё.
 export async function GET(request: NextRequest) {
+  const params = new URL(request.url).searchParams
+  const isPreset = params.get('preset')
+  const isPublic = params.get('public')
+
+  const where: Record<string, unknown> = { isActive: true }
+  if (isPreset !== null) where.isPreset = isPreset === 'true'
+  if (isPublic !== null) where.isPublic = isPublic === 'true'
+
+  const admin = await requireAuth(request)
+  if (admin.response) {
+    where.OR = [{ isPublic: true }, { isPreset: true }]
+  }
+
   try {
-    const { searchParams } = new URL(request.url)
-    const isPreset = searchParams.get('preset')
-    const isPublic = searchParams.get('public')
-
-    const where: any = {}
-
-    if (isPreset !== null && isPreset !== undefined) {
-      where.isPreset = isPreset === 'true'
-    }
-
-    if (isPublic !== null && isPublic !== undefined) {
-      where.isPublic = isPublic === 'true'
-    }
-
     const configs = await prisma.grinderConfig.findMany({
       where,
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
+      take: 100,
     })
-
     return NextResponse.json({ data: configs })
   } catch (error) {
-    console.error('Configs GET error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось получить конфигурации')
   }
 }
 
-// POST /api/configs - Сохранить конфигурацию
+// POST /api/configs — сохранить конфигурацию из конструктора
 export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json()
+  const parsed = await readJson(request, configCreateSchema)
+  if (!parsed.ok) return parsed.response
+  const d = parsed.data
 
+  try {
     const config = await prisma.grinderConfig.create({
       data: {
-        name: body.name,
-        description: body.description,
-        configuration: body.configuration,
-        basePrice: body.basePrice || 0,
-        componentsTotal: body.componentsTotal || 0,
-        discount: body.discount || 0,
-        totalPrice: body.totalPrice || 0,
-        userId: body.userId,
-        isPublic: body.isPublic || false,
-        isPreset: body.isPreset || false,
-        isActive: body.isActive !== false,
-      }
+        name: d.name,
+        description: d.description ?? null,
+        configuration: d.configuration,
+        basePrice: d.basePrice ?? 0,
+        componentsTotal: d.componentsTotal ?? 0,
+        discount: d.discount ?? 0,
+        totalPrice: d.totalPrice ?? 0,
+        isPublic: d.isPublic ?? false,
+        isPreset: d.isPreset ?? false,
+        isActive: true,
+      },
     })
 
     return NextResponse.json({ data: config }, { status: 201 })
   } catch (error) {
-    console.error('Configs POST error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось сохранить конфигурацию')
   }
 }

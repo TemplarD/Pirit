@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { API_ROOT } from './config'
 
 interface User {
   id: string
@@ -25,7 +26,7 @@ export function useAuth() {
     }
 
     try {
-      const response = await fetch(`http://localhost:3001/api/auth/verify`, {
+      const response = await fetch(`${API_ROOT}/auth/verify`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

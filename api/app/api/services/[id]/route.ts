@@ -1,69 +1,76 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { cacheInvalidate } from '@/lib/cache'
+import { requireAuth, isAdminRequest } from '@/lib/auth-guard'
+import { readJson, serviceUpdateSchema } from '@/lib/validation'
+import { prismaErrorResponse } from '@/lib/http-errors'
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+type Params = { params: { id: string } }
+
+// GET /api/services/[id] — услуга по id (скрытые видны только админу)
+export async function GET(request: NextRequest, { params }: Params) {
   try {
-    const service = await prisma.service.findUnique({
-      where: { id: params.id }
-    })
-
+    const service = await prisma.service.findUnique({ where: { id: params.id } })
     if (!service) {
-      return NextResponse.json(
-        { error: 'Service not found' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'Услуга не найдена' }, { status: 404 })
+    }
+
+    if (!service.active || !service.displayOnSite) {
+      const admin = await isAdminRequest(request)
+      if (!admin) return NextResponse.json({ error: 'Услуга не найдена' }, { status: 404 })
     }
 
     return NextResponse.json({ data: service })
   } catch (error) {
-    console.error('Service GET by ID Error:', error)
-    return NextResponse.json(
-      { error: 'Failed to fetch service' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось получить услугу')
   }
 }
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+// PUT /api/services/[id] — обновление (только администратор)
+export async function PUT(request: NextRequest, { params }: Params) {
+  const gate = await requireAuth(request)
+  if (gate.response) return gate.response
+
+  const parsed = await readJson(request, serviceUpdateSchema)
+  if (!parsed.ok) return parsed.response
+  const d = parsed.data
+
   try {
-    const body = await request.json()
-    
     const service = await prisma.service.update({
       where: { id: params.id },
-      data: body
+      data: {
+        ...(d.name !== undefined && { name: d.name }),
+        ...(d.slug !== undefined && { slug: d.slug }),
+        ...(d.description !== undefined && { description: d.description }),
+        ...(d.price !== undefined && { price: d.price }),
+        ...(d.category !== undefined && { category: d.category }),
+        ...(d.icon !== undefined && { icon: d.icon || null }),
+        ...(d.duration !== undefined && { duration: d.duration || null }),
+        ...(d.warranty !== undefined && { warranty: d.warranty }),
+        ...(d.featured !== undefined && { featured: d.featured }),
+        ...(d.active !== undefined && { active: d.active }),
+        ...(d.displayOnSite !== undefined && { displayOnSite: d.displayOnSite }),
+        ...(d.sortOrder !== undefined && { sortOrder: d.sortOrder }),
+      },
     })
 
+    await cacheInvalidate('services:')
     return NextResponse.json({ data: service })
   } catch (error) {
-    console.error('Service PUT Error:', error)
-    return NextResponse.json(
-      { error: 'Failed to update service' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось обновить услугу')
   }
 }
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
-  try {
-    await prisma.service.delete({
-      where: { id: params.id }
-    })
+// DELETE /api/services/[id] — удаление (только администратор)
+export async function DELETE(request: NextRequest, { params }: Params) {
+  const gate = await requireAuth(request)
+  if (gate.response) return gate.response
 
+  try {
+    await prisma.service.delete({ where: { id: params.id } })
+    await cacheInvalidate('services:')
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error('Service DELETE Error:', error)
-    return NextResponse.json(
-      { error: 'Failed to delete service' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось удалить услугу')
   }
 }

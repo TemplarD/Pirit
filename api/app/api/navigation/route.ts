@@ -1,152 +1,61 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/db'
+import { requireAuth } from '@/lib/auth-guard'
+import { readJson, navigationSchema } from '@/lib/validation'
 
-export async function GET(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url)
-    const page = parseInt(searchParams.get('page') || '1')
-    const limit = parseInt(searchParams.get('limit') || '10')
-    const skip = (page - 1) * limit
+/**
+ * Навигация сайта.
+ * TODO: перенести в БД (модель NavigationItem) вместе с миграциями.
+ */
 
-    // Возвращаем моковые данные для навигации, так как таблица еще не создана
-    const mockData = [
-      {
-        id: '1',
-        type: 'header',
-        label: 'Главная',
-        url: '/',
-        position: 'left',
-        order: 1,
-        active: true,
-        isMain: true,
-        icon: '🏠',
-        description: 'Главная страница сайта',
-        external: false,
-        target: '_self',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      },
-      {
-        id: '2',
-        type: 'header',
-        label: 'Товары',
-        url: '/products',
-        position: 'center',
-        order: 2,
-        active: true,
-        isMain: false,
-        icon: '📦',
-        description: 'Каталог товаров',
-        external: false,
-        target: '_self',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      },
-      {
-        id: '3',
-        type: 'header',
-        label: 'Услуги',
-        url: '/services',
-        position: 'center',
-        order: 3,
-        active: true,
-        isMain: false,
-        icon: '🔧',
-        description: 'Услуги по ремонту и обслуживанию',
-        external: false,
-        target: '_self',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      },
-      {
-        id: '4',
-        type: 'header',
-        label: 'О нас',
-        url: '/about',
-        position: 'right',
-        order: 4,
-        active: true,
-        isMain: false,
-        icon: 'ℹ️',
-        description: 'Информация о компании',
-        external: false,
-        target: '_self',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      },
-      {
-        id: '5',
-        type: 'header',
-        label: 'Контакты',
-        url: '/contacts',
-        position: 'right',
-        order: 5,
-        active: true,
-        isMain: false,
-        icon: '📞',
-        description: 'Контактная информация',
-        external: false,
-        target: '_self',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      },
-      {
-        id: '6',
-        type: 'footer',
-        label: 'Политика конфиденциальности',
-        url: '/privacy',
-        position: 'left',
-        order: 1,
-        active: true,
-        isMain: false,
-        icon: '🔒',
-        description: 'Политика конфиденциальности',
-        external: false,
-        target: '_self',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      }
-    ]
-
-    const total = mockData.length
-    const data = mockData.slice(skip, skip + limit)
-
-    return NextResponse.json({
-      data,
-      pagination: {
-        page,
-        limit,
-        total,
-        pages: Math.ceil(total / limit)
-      }
-    })
-  } catch (error) {
-    console.error('Navigation GET Error:', error)
-    return NextResponse.json(
-      { error: 'Failed to fetch navigation data' },
-      { status: 500 }
-    )
-  }
+type NavRecord = {
+  id: string
+  type: 'header' | 'footer'
+  label: string
+  url: string
+  position: 'left' | 'center' | 'right'
+  order: number
+  active: boolean
+  isMain: boolean
 }
 
-export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json()
-    
-    // Возвращаем созданный элемент навигации с mock ID
-    const newNavigation = {
-      id: Date.now().toString(),
-      ...body,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    }
+const store: NavRecord[] = [
+  { id: 'h-sales', type: 'header', label: 'Продажа', url: '/sales', position: 'left', order: 1, active: true, isMain: true },
+  { id: 'h-repair', type: 'header', label: 'Ремонт', url: '/repair', position: 'left', order: 2, active: true, isMain: true },
+  { id: 'h-constructor', type: 'header', label: 'Конструктор', url: '/constructor', position: 'left', order: 3, active: true, isMain: true },
+  { id: 'h-contacts', type: 'header', label: 'Контакты', url: '/contacts', position: 'left', order: 4, active: true, isMain: true },
+  { id: 'f-privacy', type: 'footer', label: 'Политика конфиденциальности', url: '/privacy', position: 'left', order: 1, active: true, isMain: false },
+]
 
-    return NextResponse.json({ data: newNavigation }, { status: 201 })
-  } catch (error) {
-    console.error('Navigation POST Error:', error)
-    return NextResponse.json(
-      { error: 'Failed to create navigation data' },
-      { status: 500 }
-    )
+// GET /api/navigation — публичная навигация
+export async function GET() {
+  const data = store
+    .filter((row) => row.active)
+    .sort((a, b) => a.order - b.order)
+  return NextResponse.json({
+    data,
+    pagination: { page: 1, limit: data.length, total: data.length, pages: 1 },
+  })
+}
+
+// POST /api/navigation — создать пункт (только администратор)
+export async function POST(request: NextRequest) {
+  const gate = await requireAuth(request)
+  if (gate.response) return gate.response
+
+  const parsed = await readJson(request, navigationSchema)
+  if (!parsed.ok) return parsed.response
+
+  const record: NavRecord = {
+    id: `nav-${Date.now()}`,
+    type: parsed.data.type,
+    label: parsed.data.label,
+    url: parsed.data.url,
+    position: parsed.data.position || 'left',
+    order: parsed.data.order ?? store.length + 1,
+    active: parsed.data.active ?? true,
+    isMain: parsed.data.isMain ?? false,
   }
+
+  store.push(record)
+  return NextResponse.json({ data: record }, { status: 201 })
 }

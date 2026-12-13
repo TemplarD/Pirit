@@ -1,208 +1,114 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/db'
-import { generateGoogleAuthSecret, generateBackupCodes, verifyTOTP } from '@/lib/auth'
-import crypto from 'crypto'
+import { prisma, logSecurityEvent } from '@/lib/db'
+import { requireAuth } from '@/lib/auth-guard'
+import { verifyPassword, generateGoogleAuthSecret, generateBackupCodes, verifyTOTP } from '@/lib/auth'
+import { readJson } from '@/lib/validation'
+import { z } from 'zod'
 
-// GET /api/auth/2fa/setup - Получение секрета для Google Authenticator
+const enableSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/) })
+const disableSchema = z.object({ password: z.string().min(6).max(200) })
+
+// GET /api/auth/2fa — начать настройку: секрет для приложения-аутентификатора
 export async function GET(request: NextRequest) {
+  const gate = await requireAuth(request)
+  if (gate.response) return gate.response
+  const user = gate.user!
+
   try {
-    const token = request.headers.get('Authorization')?.replace('Bearer ', '')
-    
-    if (!token) {
-      return NextResponse.json(
-        { error: 'Токен отсутствует' },
-        { status: 401 }
-      )
+    const existing = await prisma.twoFactorAuth.findUnique({ where: { userId: user.id } })
+    if (existing?.isEnabled) {
+      return NextResponse.json({ enabled: true, message: '2FA уже включена' })
     }
 
-    // Ищем сессию
-    const session = await prisma.authSession.findUnique({
-      where: { token }
-    })
-
-    if (!session || !session.isActive || session.expiresAt < new Date()) {
-      return NextResponse.json(
-        { error: 'Сессия недействительна' },
-        { status: 401 }
-      )
-    }
-
-    // Проверяем, есть ли уже 2FA
-    const existing2FA = await prisma.twoFactorAuth.findUnique({
-      where: { userId: session.userId }
-    })
-
-    if (existing2FA && existing2FA.isEnabled) {
-      return NextResponse.json({
-        enabled: true,
-        message: 'Двухфакторная аутентификация уже настроена'
-      })
-    }
-
-    // Генерируем секрет и backup коды
     const secret = generateGoogleAuthSecret()
     const backupCodes = generateBackupCodes()
 
-    // Сохраняем в базу
     await prisma.twoFactorAuth.upsert({
-      where: { userId: session.userId },
-      update: {
-        secret,
-        backupCodes,
-        isEnabled: false // Включаем только после подтверждения
-      },
-      create: {
-        userId: session.userId,
-        email: session.email,
-        secret,
-        backupCodes,
-        isEnabled: false
-      }
+      where: { userId: user.id },
+      update: { secret, backupCodes, isEnabled: false },
+      create: { userId: user.id, email: user.email, secret, backupCodes, isEnabled: false },
     })
 
-    // Генерируем URL для QR кода
-    const qrUrl = `otpauth://totp/GrinderMaster:${session.email}?secret=${secret}&issuer=GrinderMaster`
+    const qrUrl = `otpauth://totp/GrinderMaster:${encodeURIComponent(user.email)}?secret=${secret}&issuer=GrinderMaster`
 
     return NextResponse.json({
+      enabled: false,
       secret,
       qrUrl,
       backupCodes,
-      instructions: {
-        step1: 'Сканируйте QR-код в Google Authenticator',
-        step2: 'Введите код из приложения для подтверждения',
-        step3: 'Сохраните backup коды в надежном месте'
-      }
+      instructions: [
+        'Отсканируйте QR-код в приложении-аутентификаторе',
+        'Введите 6-значный код для подтверждения',
+        'Сохраните резервные коды в надёжном месте',
+      ],
     })
   } catch (error) {
-    console.error('2FA setup error:', error)
-    return NextResponse.json(
-      { error: 'Внутренняя ошибка сервера' },
-      { status: 500 }
-    )
+    console.error('2FA setup error:', error instanceof Error ? error.message : error)
+    return NextResponse.json({ error: 'Не удалось начать настройку 2FA' }, { status: 500 })
   }
 }
 
-// POST /api/auth/2fa/enable - Включение 2FA
+// POST /api/auth/2fa — подтвердить и включить 2FA
 export async function POST(request: NextRequest) {
+  const gate = await requireAuth(request)
+  if (gate.response) return gate.response
+  const user = gate.user!
+
+  const parsed = await readJson(request, enableSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const token = request.headers.get('Authorization')?.replace('Bearer ', '')
-    const { code } = await request.json()
-
-    if (!token || !code) {
-      return NextResponse.json(
-        { error: 'Токен и код обязательны' },
-        { status: 400 }
-      )
-    }
-
-    // Ищем сессию
-    const session = await prisma.authSession.findUnique({
-      where: { token }
-    })
-
-    if (!session || !session.isActive || session.expiresAt < new Date()) {
-      return NextResponse.json(
-        { error: 'Сессия недействительна' },
-        { status: 401 }
-      )
-    }
-
-    // Получаем настройки 2FA
-    const twoFactor = await prisma.twoFactorAuth.findUnique({
-      where: { userId: session.userId }
-    })
-
+    const twoFactor = await prisma.twoFactorAuth.findUnique({ where: { userId: user.id } })
     if (!twoFactor) {
-      return NextResponse.json(
-        { error: 'Сначала настройте двухфакторную аутентификацию' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Сначала запросите настройку 2FA (GET)' }, { status: 400 })
     }
 
-    // TODO: Верификация TOTP кода
-    // Используем настоящую верификацию TOTP
-    if (!verifyTOTP(code, twoFactor.secret)) {
-      return NextResponse.json(
-        { error: 'Неверный код' },
-        { status: 400 }
-      )
+    if (!verifyTOTP(parsed.data.code, twoFactor.secret)) {
+      logSecurityEvent('2fa_enable_failed', { userId: user.id })
+      return NextResponse.json({ error: 'Неверный код' }, { status: 400 })
     }
 
-    // Включаем 2FA
-    await prisma.twoFactorAuth.update({
-      where: { userId: session.userId },
-      data: { isEnabled: true }
-    })
+    await prisma.twoFactorAuth.update({ where: { userId: user.id }, data: { isEnabled: true } })
+    logSecurityEvent('2fa_enabled', { userId: user.id })
 
-    return NextResponse.json({
-      success: true,
-      message: 'Двухфакторная аутентификация успешно включена'
-    })
+    return NextResponse.json({ success: true, message: '2FA включена' })
   } catch (error) {
-    console.error('2FA enable error:', error)
-    return NextResponse.json(
-      { error: 'Внутренняя ошибка сервера' },
-      { status: 500 }
-    )
+    console.error('2FA enable error:', error instanceof Error ? error.message : error)
+    return NextResponse.json({ error: 'Не удалось включить 2FA' }, { status: 500 })
   }
 }
 
-// DELETE /api/auth/2fa/disable - Отключение 2FA
+// DELETE /api/auth/2fa — отключить 2FA (требуется пароль)
 export async function DELETE(request: NextRequest) {
+  const gate = await requireAuth(request)
+  if (gate.response) return gate.response
+  const user = gate.user!
+
+  const parsed = await readJson(request, disableSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const token = request.headers.get('Authorization')?.replace('Bearer ', '')
-    const { password } = await request.json()
+    const record = await prisma.user.findUnique({
+      where: { id: user.id },
+      select: { passwordHash: true },
+    })
 
-    if (!token || !password) {
-      return NextResponse.json(
-        { error: 'Токен и пароль обязательны' },
-        { status: 400 }
-      )
+    if (!record?.passwordHash) {
+      return NextResponse.json({ error: 'У пользователя нет пароля' }, { status: 400 })
     }
 
-    // Ищем сессию
-    const session = await prisma.authSession.findUnique({
-      where: { token }
-    })
-
-    if (!session || !session.isActive || session.expiresAt < new Date()) {
-      return NextResponse.json(
-        { error: 'Сессия недействительна' },
-        { status: 401 }
-      )
+    const passwordOk = await verifyPassword(parsed.data.password, record.passwordHash)
+    if (!passwordOk) {
+      logSecurityEvent('2fa_disable_failed', { userId: user.id })
+      return NextResponse.json({ error: 'Неверный пароль' }, { status: 401 })
     }
 
-    // Получаем пользователя для проверки пароля
-    const user = await prisma.user.findUnique({
-      where: { id: session.userId },
-      select: { passwordHash: true }
-    })
+    await prisma.twoFactorAuth.update({ where: { userId: user.id }, data: { isEnabled: false } })
+    logSecurityEvent('2fa_disabled', { userId: user.id })
 
-    if (!user || !user.passwordHash) {
-      return NextResponse.json(
-        { error: 'Пользователь не найден' },
-        { status: 404 }
-      )
-    }
-
-    // TODO: Проверка пароля
-    // Для простоты пропускаем проверку
-
-    // Отключаем 2FA
-    await prisma.twoFactorAuth.update({
-      where: { userId: session.userId },
-      data: { isEnabled: false }
-    })
-
-    return NextResponse.json({
-      success: true,
-      message: 'Двухфакторная аутентификация отключена'
-    })
+    return NextResponse.json({ success: true, message: '2FA отключена' })
   } catch (error) {
-    console.error('2FA disable error:', error)
-    return NextResponse.json(
-      { error: 'Внутренняя ошибка сервера' },
-      { status: 500 }
-    )
+    console.error('2FA disable error:', error instanceof Error ? error.message : error)
+    return NextResponse.json({ error: 'Не удалось отключить 2FA' }, { status: 500 })
   }
 }

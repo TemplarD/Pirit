@@ -1,110 +1,86 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/db'
+import { requireAuth } from '@/lib/auth-guard'
+import { readJson, seoSchema } from '@/lib/validation'
 
-export async function GET(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url)
-    const page = parseInt(searchParams.get('page') || '1')
-    const limit = parseInt(searchParams.get('limit') || '10')
-    const skip = (page - 1) * limit
+/**
+ * SEO-настройки страниц.
+ * TODO: перенести в БД (модель SeoSettings) вместе с миграциями — сейчас
+ * изменения живут в памяти процесса, чтобы не ломать админку.
+ */
 
-    // Возвращаем моковые данные для SEO, так как таблица еще не создана
-    const mockData = [
-      {
-        id: '1',
-        page: 'home',
-        title: 'ГриндерМастер - Промышленное оборудование',
-        description: 'Продажа и ремонт промышленных гриндеров и шлифовальных станков',
-        keywords: 'гриндер, шлифовальный станок, промышленное оборудование, ремонт гриндеров',
-        canonical: 'https://grindermaster.ru',
-        active: true,
-        ogTitle: 'ГриндерМастер - Промышленное оборудование',
-        ogDescription: 'Продажа и ремонт промышленных гриндеров и шлифовальных станков',
-        ogImage: '/images/og-home.jpg',
-        twitterCard: 'summary_large_image',
-        twitterTitle: 'ГриндерМастер - Промышленное оборудование',
-        twitterDescription: 'Продажа и ремонт промышленных гриндеров и шлифовальных станков',
-        twitterImage: '/images/twitter-home.jpg',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      },
-      {
-        id: '2',
-        page: 'products',
-        title: 'Товары - ГриндерМастер',
-        description: 'Каталог промышленных гриндеров и шлифовальных станков',
-        keywords: 'гриндеры, шлифовальные станки, каталог, промышленное оборудование',
-        canonical: 'https://grindermaster.ru/products',
-        active: true,
-        ogTitle: 'Товары - ГриндерМастер',
-        ogDescription: 'Каталог промышленных гриндеров и шлифовальных станков',
-        ogImage: '/images/og-products.jpg',
-        twitterCard: 'summary_large_image',
-        twitterTitle: 'Товары - ГриндерМастер',
-        twitterDescription: 'Каталог промышленных гриндеров и шлифовальных станков',
-        twitterImage: '/images/twitter-products.jpg',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      },
-      {
-        id: '3',
-        page: 'services',
-        title: 'Услуги - ГриндерМастер',
-        description: 'Профессиональный ремонт и диагностика промышленного оборудования',
-        keywords: 'ремонт гриндеров, диагностика оборудования, сервисное обслуживание',
-        canonical: 'https://grindermaster.ru/services',
-        active: true,
-        ogTitle: 'Услуги - ГриндерМастер',
-        ogDescription: 'Профессиональный ремонт и диагностика промышленного оборудования',
-        ogImage: '/images/og-services.jpg',
-        twitterCard: 'summary_large_image',
-        twitterTitle: 'Услуги - ГриндерМастер',
-        twitterDescription: 'Профессиональный ремонт и диагностика промышленного оборудования',
-        twitterImage: '/images/twitter-services.jpg',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      }
-    ]
-
-    const total = mockData.length
-    const data = mockData.slice(skip, skip + limit)
-
-    return NextResponse.json({
-      data,
-      pagination: {
-        page,
-        limit,
-        total,
-        pages: Math.ceil(total / limit)
-      }
-    })
-  } catch (error) {
-    console.error('SEO GET Error:', error)
-    return NextResponse.json(
-      { error: 'Failed to fetch SEO data' },
-      { status: 500 }
-    )
-  }
+type SeoRecord = {
+  id: string
+  page: string
+  title: string
+  description: string
+  keywords: string
+  active: boolean
 }
 
-export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json()
-    
-    // Возвращаем созданный SEO с mock ID
-    const newSEO = {
-      id: Date.now().toString(),
-      ...body,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    }
+const store: SeoRecord[] = [
+  {
+    id: 'home',
+    page: 'home',
+    title: 'ГриндерМастер — профессиональные гриндеры и ремонт',
+    description:
+      'Продажа и профессиональный ремонт гриндеров и ленточно-шлифовальных станков. Гарантия качества, сервисный центр, доставка по России.',
+    keywords: 'гриндер, ленточно-шлифовальный станок, ремонт гриндера, купить гриндер',
+    active: true,
+  },
+  {
+    id: 'sales',
+    page: 'sales',
+    title: 'Продажа гриндеров — ГриндерМастер',
+    description: 'Гриндеры и ленточно-шлифовальные станки в наличии. Подбор под задачу, доставка.',
+    keywords: 'купить гриндер, гриндер цена, ленточный шлифовальный станок',
+    active: true,
+  },
+  {
+    id: 'repair',
+    page: 'repair',
+    title: 'Ремонт гриндеров — ГриндерМастер',
+    description: 'Ремонт и обслуживание гриндеров: диагностика, замена узлов, гарантия на работы.',
+    keywords: 'ремонт гриндера, сервис гриндеров',
+    active: true,
+  },
+  {
+    id: 'constructor',
+    page: 'constructor',
+    title: 'Конструктор гриндеров — ГриндерМастер',
+    description: 'Соберите свой гриндер онлайн: узлы, компоненты и итоговая стоимость.',
+    keywords: 'конструктор гриндера, собрать гриндер',
+    active: true,
+  },
+]
 
-    return NextResponse.json({ data: newSEO }, { status: 201 })
-  } catch (error) {
-    console.error('SEO POST Error:', error)
-    return NextResponse.json(
-      { error: 'Failed to create SEO data' },
-      { status: 500 }
-    )
+// GET /api/seo — публичный список активных SEO-настроек
+export async function GET() {
+  return NextResponse.json({
+    data: store.filter((row) => row.active),
+    pagination: { page: 1, limit: store.length, total: store.length, pages: 1 },
+  })
+}
+
+// POST /api/seo — создать запись (только администратор)
+export async function POST(request: NextRequest) {
+  const gate = await requireAuth(request)
+  if (gate.response) return gate.response
+
+  const parsed = await readJson(request, seoSchema)
+  if (!parsed.ok) return parsed.response
+
+  const record: SeoRecord = {
+    id: parsed.data.page,
+    page: parsed.data.page,
+    title: parsed.data.title,
+    description: parsed.data.description || '',
+    keywords: parsed.data.keywords || '',
+    active: parsed.data.active ?? true,
   }
+
+  const existingIndex = store.findIndex((row) => row.id === record.id)
+  if (existingIndex >= 0) store[existingIndex] = record
+  else store.push(record)
+
+  return NextResponse.json({ data: record }, { status: 201 })
 }

@@ -1,106 +1,65 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { requireAuth } from '@/lib/auth-guard'
+import { readJson, requestStatusSchema } from '@/lib/validation'
+import { prismaErrorResponse } from '@/lib/http-errors'
 
-// GET /api/admin/requests - Получить все заявки (только для админа)
+// GET /api/admin/requests — заявки для админки (персональные данные!)
 export async function GET(request: NextRequest) {
+  const gate = await requireAuth(request)
+  if (gate.response) return gate.response
+
+  const params = new URL(request.url).searchParams
+  const status = params.get('status')
+  const type = params.get('type')
+  const page = Math.max(1, Number(params.get('page') || '1') || 1)
+  const limit = Math.min(100, Math.max(1, Number(params.get('limit') || '25') || 25))
+
+  const where: Record<string, unknown> = {}
+  if (status && status !== 'all') where.status = status
+  if (type && type !== 'all') where.type = type
+
   try {
-    const { searchParams } = new URL(request.url)
-    const status = searchParams.get('status')
-    const type = searchParams.get('type')
-    const page = parseInt(searchParams.get('page') || '1')
-    const limit = parseInt(searchParams.get('limit') || '10')
-
-    // Фильтры
-    const where: any = {}
-
-    if (status && status !== 'all') {
-      where.status = status
-    }
-
-    if (type && type !== 'all') {
-      where.type = type
-    }
-
     const [requests, total] = await Promise.all([
       prisma.request.findMany({
         where,
-        include: {
-          product: {
-            include: {
-              category: true
-            }
-          },
-          service: true
-        },
-        orderBy: {
-          createdAt: 'desc'
-        },
+        include: { product: true, service: true },
+        orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
-        take: limit
+        take: limit,
       }),
-      prisma.request.count({ where })
+      prisma.request.count({ where }),
     ])
 
-    const result = {
+    return NextResponse.json({
       data: requests,
-      pagination: {
-        page,
-        limit,
-        total,
-        pages: Math.ceil(total / limit)
-      }
-    }
-
-    return NextResponse.json(result)
+      pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
+    })
   } catch (error) {
-    console.error('Admin requests GET error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось получить заявки')
   }
 }
 
-// PUT /api/admin/requests/:id - Обновить статус заявки
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+// PUT /api/admin/requests?id=... — смена статуса заявки
+export async function PUT(request: NextRequest) {
+  const gate = await requireAuth(request)
+  if (gate.response) return gate.response
+
+  const id = new URL(request.url).searchParams.get('id')
+  if (!id) {
+    return NextResponse.json({ error: 'Не указан id заявки' }, { status: 400 })
+  }
+
+  const parsed = await readJson(request, requestStatusSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const body = await request.json()
-    const { status } = body
-
-    if (!status) {
-      return NextResponse.json(
-        { error: 'Status is required' },
-        { status: 400 }
-      )
-    }
-
-    const updatedRequest = await prisma.request.update({
-      where: {
-        id: params.id
-      },
-      data: {
-        status,
-        updatedAt: new Date()
-      },
-      include: {
-        product: {
-          include: {
-            category: true
-          }
-        },
-        service: true
-      }
+    const updated = await prisma.request.update({
+      where: { id },
+      data: { status: parsed.data.status },
     })
-
-    return NextResponse.json(updatedRequest)
+    return NextResponse.json({ data: updated })
   } catch (error) {
-    console.error('Admin requests PUT error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось обновить заявку')
   }
 }

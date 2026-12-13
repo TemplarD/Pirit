@@ -19,6 +19,7 @@ import {
   Security 
 } from '@mui/icons-material'
 import { useNavigate } from 'react-router-dom'
+import { API_ROOT } from './config'
 
 interface LoginResponse {
   success: boolean
@@ -56,12 +57,16 @@ export default function Login() {
     setError('')
 
     try {
-      const response = await fetch(`http://localhost:3001/api/auth/login-simple2`, {
+      const response = await fetch(`${API_ROOT}/auth/login`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password
+        })
       })
 
       const data: LoginResponse = await response.json()
@@ -94,16 +99,16 @@ export default function Login() {
     setError('')
 
     try {
-      const response = await fetch(`http://localhost:3001/api/auth/login-simple2`, {
+      const response = await fetch(`${API_ROOT}/auth/login`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           email: formData.email,
           password: formData.password,
-          telegramCode: formData.telegramCode,
-          sessionId: formData.sessionId
+          code: formData.telegramCode
         })
       })
 
@@ -217,12 +222,12 @@ export default function Login() {
                 Двухфакторная аутентификация
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Код отправлен в Telegram
+                Введите 6-значный код из приложения-аутентификатора
               </Typography>
 
               <TextField
                 fullWidth
-                label="Код из Telegram"
+                label="Код подтверждения"
                 name="telegramCode"
                 value={formData.telegramCode}
                 onChange={handleChange}

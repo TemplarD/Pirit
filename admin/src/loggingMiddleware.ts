@@ -1,4 +1,5 @@
 // Middleware для логирования действий в админке
+import { API_ROOT } from './config'
 
 // Глобальные переменные для отслеживания производительности
 let pageLoadStartTime = Date.now()
@@ -39,10 +40,21 @@ async function sendLog(type: string, action: string, details: any = {}) {
       timestamp: new Date().toISOString()
     }
 
-    await fetch('http://localhost:3000/api/logs', {
+    const token = (() => {
+      try {
+        return localStorage.getItem('admin_token')
+      } catch {
+        return null
+      }
+    })()
+
+    if (!token) return // без авторизации журнал недоступен
+
+    await fetch(`${API_ROOT}/logs`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
       },
       body: JSON.stringify(logData)
     })

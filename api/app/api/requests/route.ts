@@ -1,106 +1,105 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { requireAuth } from '@/lib/auth-guard'
+import { readJson, requestCreateSchema } from '@/lib/validation'
+import { prismaErrorResponse } from '@/lib/http-errors'
+import { telegramService } from '@/lib/telegram'
 
-// POST /api/requests - Создать заявку (публичный)
+// POST /api/requests — публичная заявка с сайта
 export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json()
-    
-    // Валидация обязательных полей
-    if (!body.name || !body.phone || !body.type) {
-      return NextResponse.json(
-        { error: 'Name, phone and type are required' },
-        { status: 400 }
-      )
-    }
+  const parsed = await readJson(request, requestCreateSchema)
+  if (!parsed.ok) return parsed.response
 
-    const requestData = await prisma.request.create({
+  const { website, ...data } = parsed.data
+
+  // Honeypot: бот заполнил скрытое поле — отвечаем «успехом», но ничего не создаём
+  if (website) {
+    return NextResponse.json({ data: { id: null } }, { status: 201 })
+  }
+
+  try {
+    const created = await prisma.request.create({
       data: {
-        name: body.name,
-        phone: body.phone,
-        email: body.email,
-        type: body.type, // 'PRODUCT' или 'SERVICE'
-        productId: body.productId,
-        serviceId: body.serviceId,
-        message: body.message,
-        status: 'NEW'
+        name: data.name,
+        phone: data.phone,
+        email: data.email || null,
+        type: data.type,
+        productId: data.productId || null,
+        serviceId: data.serviceId || null,
+        message: data.message || null,
+        status: 'NEW',
       },
       include: {
-        product: {
-          include: {
-            category: true
-          }
-        },
-        service: true
-      }
+        product: { include: { category: true } },
+        service: true,
+      },
     })
 
-    return NextResponse.json(requestData, { status: 201 })
+    // Уведомление менеджеру в Telegram (не блокирует ответ клиенту)
+    const chatId = process.env.TELEGRAM_CHAT_ID
+    if (chatId && process.env.TELEGRAM_BOT_TOKEN) {
+      const lines = [
+        '🔔 <b>Новая заявка</b>',
+        `Тип: ${created.type === 'PRODUCT' ? 'покупка' : 'ремонт'}`,
+        `Имя: ${escapeHtml(created.name)}`,
+        `Телефон: ${escapeHtml(created.phone)}`,
+      ]
+      if (created.email) lines.push(`Email: ${escapeHtml(created.email)}`)
+      if (created.product) lines.push(`Товар: ${escapeHtml(created.product.name)}`)
+      if (created.service) lines.push(`Услуга: ${escapeHtml(created.service.name)}`)
+      if (created.message) lines.push(`Сообщение: ${escapeHtml(created.message.slice(0, 800))}`)
+
+      telegramService.sendMessage(chatId, lines.join('\n'), 'HTML').catch((error) => {
+        console.error('Telegram notify error:', error instanceof Error ? error.message : error)
+      })
+    }
+
+    return NextResponse.json({ data: created }, { status: 201 })
   } catch (error) {
-    console.error('Requests POST error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось создать заявку')
   }
 }
 
-// GET /api/requests - Получить заявки (только для админа)
+// GET /api/requests — список заявок (только администратор, содержит персональные данные)
 export async function GET(request: NextRequest) {
+  const gate = await requireAuth(request)
+  if (gate.response) return gate.response
+
+  const params = new URL(request.url).searchParams
+  const status = params.get('status')
+  const type = params.get('type')
+  const page = Math.max(1, Number(params.get('page') || '1') || 1)
+  const limit = Math.min(100, Math.max(1, Number(params.get('limit') || '20') || 20))
+
+  const where: Record<string, unknown> = {}
+  if (status && status !== 'all') where.status = status
+  if (type && type !== 'all') where.type = type
+
   try {
-    const { searchParams } = new URL(request.url)
-    const status = searchParams.get('status')
-    const type = searchParams.get('type')
-    const page = parseInt(searchParams.get('page') || '1')
-    const limit = parseInt(searchParams.get('limit') || '10')
-
-    // Фильтры
-    const where: any = {}
-
-    if (status && status !== 'all') {
-      where.status = status
-    }
-
-    if (type && type !== 'all') {
-      where.type = type
-    }
-
     const [requests, total] = await Promise.all([
       prisma.request.findMany({
         where,
-        include: {
-          product: {
-            include: {
-              category: true
-            }
-          },
-          service: true
-        },
-        orderBy: {
-          createdAt: 'desc'
-        },
+        include: { product: { include: { category: true } }, service: true },
+        orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
-        take: limit
+        take: limit,
       }),
-      prisma.request.count({ where })
+      prisma.request.count({ where }),
     ])
 
-    const result = {
+    return NextResponse.json({
       data: requests,
-      pagination: {
-        page,
-        limit,
-        total,
-        pages: Math.ceil(total / limit)
-      }
-    }
-
-    return NextResponse.json(result)
+      pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
+    })
   } catch (error) {
-    console.error('Requests GET error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось получить заявки')
   }
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
 }

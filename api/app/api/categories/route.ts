@@ -1,82 +1,57 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma, cacheSet, cacheGet } from '@/lib/db'
+import { prisma } from '@/lib/db'
+import { cacheGet, cacheSet, cacheInvalidate } from '@/lib/cache'
+import { requireAuth } from '@/lib/auth-guard'
+import { readJson, categoryCreateSchema } from '@/lib/validation'
+import { prismaErrorResponse } from '@/lib/http-errors'
 
-// GET /api/categories - Получить все категории
-export async function GET(request: NextRequest) {
+// GET /api/categories — список категорий с числом опубликованных товаров
+export async function GET() {
+  const cacheKey = 'categories:all'
+  const cached = await cacheGet(cacheKey)
+  if (cached) return NextResponse.json(cached)
+
   try {
-    // Кэш ключ
-    const cacheKey = 'categories:all'
-    
-    // Пробуем получить из кэша
-    const cached = await cacheGet(cacheKey)
-    if (cached) {
-      return NextResponse.json(cached)
-    }
-
     const categories = await prisma.category.findMany({
       include: {
         _count: {
           select: {
-            products: {
-              where: {
-                active: true,
-                displayOnSite: true
-              }
-            }
-          }
-        }
+            products: { where: { active: true, displayOnSite: true } },
+          },
+        },
       },
-      orderBy: {
-        name: 'asc'
-      }
+      orderBy: { name: 'asc' },
     })
 
-    const result = {
-      data: categories
-    }
-
-    // Сохраняем в кэш на 10 минут
-    await cacheSet(cacheKey, result, 600)
-
+    const result = { data: categories }
+    await cacheSet(cacheKey, result, 300)
     return NextResponse.json(result)
   } catch (error) {
-    console.error('Categories GET error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось получить категории')
   }
 }
 
-// POST /api/categories - Создать категорию (только для админа)
+// POST /api/categories — создание (только администратор)
 export async function POST(request: NextRequest) {
+  const gate = await requireAuth(request)
+  if (gate.response) return gate.response
+
+  const parsed = await readJson(request, categoryCreateSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const body = await request.json()
-    
     const category = await prisma.category.create({
       data: {
-        name: body.name,
-        slug: body.slug,
-        description: body.description
+        name: parsed.data.name,
+        slug: parsed.data.slug,
+        description: parsed.data.description ?? null,
       },
-      include: {
-        _count: {
-          select: {
-            products: true
-          }
-        }
-      }
+      include: { _count: { select: { products: true } } },
     })
 
-    // Очищаем кэш
-    await cacheSet('categories:*', null, 1)
-
-    return NextResponse.json(category, { status: 201 })
+    await cacheInvalidate('categories:')
+    return NextResponse.json({ data: category }, { status: 201 })
   } catch (error) {
-    console.error('Categories POST error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return prismaErrorResponse(error, 'Не удалось создать категорию')
   }
 }
