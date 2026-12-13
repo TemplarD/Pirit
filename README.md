@@ -83,9 +83,24 @@ sudo docker compose logs -f
 ```
 
 Доступ:
-- **API**: http://localhost:3000/api/health
+- **API**: http://localhost:3004/api/health
 - **Admin Panel**: http://localhost:3001
-- **Frontend**: http://localhost:3002 (будет обновлен)
+- **Frontend**: http://localhost:3002
+
+Порты зафиксированы одинаково в `docker-compose.yml`, `nginx/nginx.conf` и `.env.example`:
+frontend **3002**, api **3004** (в контейнере 3000), admin **3001**, PostgreSQL **5432**, Redis **6379**.
+Секретов по умолчанию нет — без `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `JWT_SECRET` и
+`NEXTAUTH_SECRET` в `.env` compose не запустится.
+
+### Создание администратора
+
+```bash
+cd api
+npm run db:create-admin -- --email admin@example.com --name "Админ"
+# пароль запрашивается интерактивно либо берётся из ADMIN_PASSWORD
+```
+
+2FA (TOTP) включается в админке: `GET /api/auth/2fa` → `POST /api/auth/2fa` с кодом.
 
 ### 3. Локальная разработка
 
@@ -94,7 +109,8 @@ sudo docker compose logs -f
 ```bash
 cd api
 npm install
-DATABASE_URL="postgresql://postgres:postgres123@localhost:5432/grindermaster" npm run dev
+cp .env.example .env   # заполнить DATABASE_URL и секреты
+npm run dev
 ```
 
 #### Admin Panel (React Admin)
