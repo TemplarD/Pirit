@@ -125,3 +125,13 @@ storybook-static
 *.njsproj
 *.sln
 *.sw?
+
+# Build metadata
+*.tsbuildinfo
+
+# Visual Studio cache
+.vs/
+
+# Runtime uploads (keep directory)
+api/uploads/*
+!api/uploads/.gitkeep

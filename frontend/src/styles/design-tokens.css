@@ -1,0 +1,167 @@
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PERIT DESIGN SYSTEM — TOKENS
+   Разделены от логики: можно менять тему, не трогая компоненты
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+:root {
+  /* ── Цвета бренда ── */
+  --color-primary: 220 220 255;        /* Soft blue (светлый акцент) */
+  --color-primary-rgb: 54, 78, 173;    /* Deep blue для текста */
+  --color-accent: 248, 154, 60;        /* Gold/copper акцент */
+  --color-accent-rgb: 248, 154, 60;
+
+  /* ── Основные цвета фона ── */
+  --color-bg: 255 255 255;
+  --color-bg-secondary: 248 249 252;    /* Светло-синий */
+  --color-bg-tertiary: 250 251 254;    /* Едва заметный синий */
+  --color-surface: 255 255 255;
+  --color-surface-card: 255 255 255;
+
+  /* ── Текст ── */
+  --color-text: 30 30 50;              /* Почти чёрный */
+  --color-text-secondary: 90 90 110;   /* Серый */
+  --color-text-tertiary: 140 140 160;  /* Светло-серый */
+
+  /* ── Границы ── */
+  --color-border: 220 222 235;
+  --color-border-hover: 190 195 220;
+  --color-border-dark: 200 205 225;
+
+  /* ── Статусы ── */
+  --color-success: 74, 222, 122;
+  --color-error: 248, 113, 113;
+  --color-warning: 253, 186, 54;
+  --color-info: 96, 165, 250;
+
+  /* ── Шрифты ── */
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'Fira Code', 'JetBrains Mono', monospace;
+
+  /* ── Размеры ── */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+  --text-6xl: 3.75rem;
+  --text-7xl: 4.5rem;
+  --text-8xl: 6rem;
+
+  /* ── Спейсинг ── */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-9: 2.25rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-14: 3.5rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+
+  /* ── Радиусы ── */
+  --radius-sm: 0.375rem;
+  --radius-base: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.75rem;
+  --radius-3xl: 2rem;
+  --radius-full: 9999px;
+  --radius-btn: 0.75rem;
+
+  /* ── Тени ── */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 2px 4px -1px rgb(0 0 0 / 0.04);
+  --shadow-base: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 2px 6px 0 rgb(0 0 0 / 0.06), 0 4px 8px -2px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.06);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.06);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.06);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.12);
+  --shadow-glow: 0 0 20px 5px rgba(54, 78, 173, 0.25), 0 0 40px 10px rgba(54, 78, 173, 0.15);
+
+  /* ── Анимации ── */
+  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: all 0.4s cubic-bezier(0.34, 1.56, 0.68, 1);
+  --transition-fast: all 0.15s ease-out;
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
+
+  /* ── Z-index ── */
+  --z-dropdown: 1000;
+  --z-sticky: 1100;
+  --z-fixed: 1200;
+  --z-modal: 1300;
+  --z-popover: 1400;
+  --z-tooltip: 1500;
+}
+
+/* ── Тёмная тема (опционально) ── */
+[data-theme="dark"] {
+  --color-bg: 15 18 30;
+  --color-bg-secondary: 22 26 45;
+  --color-bg-tertiary: 28 33 55;
+  --color-surface: 25 30 55;
+  --color-surface-card: 30 35 60;
+  --color-text: 220 222 235;
+  --color-text-secondary: 170 175 200;
+  --color-text-tertiary: 130 140 160;
+  --color-border: 45 50 75;
+  --color-border-hover: 70 75 100;
+}
+
+/* ── Градиенты ── */
+.gradient-brand {
+  background: linear-gradient(135deg, #364ead 0%, #6a9eff 50%, #a8c7ff 100%);
+}
+
+.gradient-accent {
+  background: linear-gradient(135deg, #f89a3c 0%, #ffb84d 50%, #ffd4a3 100%);
+}
+
+.gradient-hero {
+  background: linear-gradient(165deg, #f0f4ff 0%, #e6eeff 50%, #dbe4ff 100%);
+}
+
+/* ── Фоновые узоры (декоративные, не мешают контенту) ── */
+.bg-dots {
+  background-image: radial-gradient(circle, rgba(54, 78, 173, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.bg-grid {
+  background-image: linear-gradient(rgba(54, 78, 173, 0.04) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(54, 78, 173, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ── Утилиты для "просторности" ── */
+.container-wide {
+  width: 100%;
+  max-width: 80rem; /* ~72 секунд на каждый пробел */
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.75rem;
+  padding-right: 1.75rem;
+}
+
+.container-full {
+  width: 100%;
+  max-width: 90rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}

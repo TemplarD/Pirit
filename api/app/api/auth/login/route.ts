@@ -7,7 +7,7 @@ import crypto from 'crypto'
 // POST /api/auth/login - Вход в систему
 export async function POST(request: NextRequest) {
   try {
-    const { email, password, telegramCode } = await request.json()
+    const { email, password, telegramCode, sessionId } = await request.json()
 
     if (!email || !password) {
       return NextResponse.json(
@@ -110,8 +110,13 @@ export async function POST(request: NextRequest) {
         })
       } else {
         // Проверяем код из Telegram
-        if (session.twoFactorCode !== telegramCode || 
-            session.twoFactorExpires && session.twoFactorExpires < new Date()) {
+        // Если передан sessionId, ищем сессию по нему, иначе используем текущую
+        const sessionToCheck = sessionId 
+          ? await prisma.authSession.findUnique({ where: { id: sessionId } })
+          : session
+        
+        if (!sessionToCheck || sessionToCheck.twoFactorCode !== telegramCode || 
+            sessionToCheck.twoFactorExpires && sessionToCheck.twoFactorExpires < new Date()) {
           return NextResponse.json(
             { error: 'Неверный или просроченный код' },
             { status: 401 }
@@ -120,7 +125,7 @@ export async function POST(request: NextRequest) {
 
         // Очищаем код 2FA
         await prisma.authSession.update({
-          where: { id: session.id },
+          where: { id: sessionToCheck.id },
           data: {
             twoFactorCode: null,
             twoFactorExpires: null

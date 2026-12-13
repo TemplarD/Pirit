@@ -12,41 +12,22 @@ import {
   DateField,
   EditButton,
   DeleteButton,
-  ShowButton,
   useRecordContext,
   TextInput,
   NumberInput,
   BooleanInput,
   SelectInput,
   SimpleForm,
-  FilterList,
-  FilterListItem,
-  SearchInput,
-  FunctionField,
-  Pagination,
-  TopToolbar,
-  CreateButton,
-  ExportButton,
-  RefreshButton,
-  ListButton,
-  useTranslate,
   ReferenceInput,
-  Menu
 } from 'react-admin'
 import { dataProvider } from './dataProvider'
 import Dashboard from './Dashboard'
 import AnalyticsPage from './Analytics'
 import { 
   Edit as EditIcon,
-  Delete as DeleteIcon,
-  Visibility as ViewIcon
+  Delete as DeleteIcon
 } from '@mui/icons-material'
 import { Tooltip } from '@mui/material'
-import { 
-  BarChart as BarChartIcon,
-  Timeline as TimelineIcon,
-  Assessment as AssessmentIcon
-} from '@mui/icons-material'
 
 import { RichTextInput } from 'ra-input-rich-text'
 import { logCRUD, logAction } from './loggingMiddleware'
@@ -120,30 +101,6 @@ const CustomDeleteButton = () => {
         minWidth: '32px !important',
         width: '32px !important',
         height: '32px !important',
-        flexShrink: 0
-      }}
-      onClick={handleClick}
-    />
-  )
-}
-
-const CustomViewButton = () => {
-  const record = useRecordContext()
-  const handleClick = () => {
-    logAction('view_resource', { resourceId: record?.id, resource: record })
-  }
-  
-  return (
-    <ShowButton 
-      label="" 
-      title="Просмотреть"
-      icon={<ViewIcon sx={{ fontSize: '16px !important' }} />}
-      sx={{ 
-        padding: '4px !important',
-        minWidth: '32px !important',
-        width: '32px !important',
-        height: '32px !important',
-        marginRight: '4px',
         flexShrink: 0
       }}
       onClick={handleClick}

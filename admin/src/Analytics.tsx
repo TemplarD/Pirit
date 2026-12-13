@@ -13,27 +13,18 @@ import {
   List,
   ListItem,
   ListItemText,
-  ListItemIcon,
-  Divider,
-  Alert,
-  Tooltip
+  Divider
 } from '@mui/material'
 import { 
-  BarChart as BarChartIcon,
-  Timeline as TimelineIcon,
   Assessment as AssessmentIcon,
   People as PeopleIcon,
   ShoppingCart as ShoppingCartIcon,
   Error as ErrorIcon,
   Computer as ComputerIcon,
   Public as PublicIcon,
-  Refresh as RefreshIcon,
-  Speed as SpeedIcon,
-  Memory as MemoryIcon,
-  NetworkCheck as NetworkCheckIcon,
-  BugReport as BugReportIcon
+  Refresh as RefreshIcon
 } from '@mui/icons-material'
-import { logVisit, logAction, getErrorStats } from './loggingMiddleware'
+import { logVisit, logAction } from './loggingMiddleware'
 
 // Типы для TypeScript
 interface Analytics {
@@ -311,7 +302,7 @@ const AnalyticsPage = () => {
         </Button>
       </Box>
 
-      <Tabs value={currentTab} onChange={(e, newValue) => setCurrentTab(newValue)} sx={{ mb: 3 }}>
+      <Tabs value={currentTab} onChange={(_, newValue) => setCurrentTab(newValue)} sx={{ mb: 3 }}>
         <Tab label="Общая статистика" icon={<AssessmentIcon />} />
         <Tab label="Посещения" icon={<PeopleIcon />} />
         <Tab label="Действия" icon={<ShoppingCartIcon />} />

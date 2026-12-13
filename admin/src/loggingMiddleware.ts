@@ -190,7 +190,6 @@ export function initAdminLogging() {
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement
     const href = target.getAttribute('href')
-    const onClick = target.getAttribute('onclick')
     
     if (href && href.includes('/')) {
       logAction('navigation_click', {
@@ -203,21 +202,12 @@ export function initAdminLogging() {
 
   // Логируем ошибки JavaScript
   window.addEventListener('error', (e) => {
-    logError('javascript_error', {
-      message: e.message,
-      filename: e.filename,
-      lineno: e.lineno,
-      colno: e.colno,
-      stack: e.error?.stack
-    })
+    logError(e.error || e.message, `Global Error: ${e.message} at ${e.filename}:${e.lineno}:${e.colno}`)
   })
 
   // Логируем ошибки Promise
   window.addEventListener('unhandledrejection', (e) => {
-    logError('promise_rejection', {
-      reason: e.reason,
-      stack: e.reason?.stack
-    })
+    logError(e.reason instanceof Error ? e.reason.message : String(e.reason), 'Unhandled Promise Rejection')
   })
 }
 

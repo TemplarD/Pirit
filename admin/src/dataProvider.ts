@@ -1,6 +1,6 @@
 import { DataProvider, fetchUtils } from 'react-admin'
 
-const apiUrl = 'http://localhost:3000/api'
+const apiUrl = 'http://localhost:3001/api'
 
 const httpClient = async (url: string, options: any = {}) => {
   if (!options.headers) {

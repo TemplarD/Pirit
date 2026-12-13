@@ -34,13 +34,13 @@ export default function Login() {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
-    telegramCode: ''
+    telegramCode: '',
+    sessionId: ''
   })
   const [showPassword, setShowPassword] = useState(false)
   const [showTwoFactor, setShowTwoFactor] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [sessionId, setSessionId] = useState('')
   const navigate = useNavigate()
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -56,7 +56,7 @@ export default function Login() {
     setError('')
 
     try {
-      const response = await fetch('http://localhost:3000/api/auth/login', {
+      const response = await fetch(`http://localhost:3001/api/auth/login-simple2`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -67,8 +67,8 @@ export default function Login() {
       const data: LoginResponse = await response.json()
 
       if (data.requiresTwoFactor) {
+        setFormData(prev => ({ ...prev, sessionId: data.sessionId || '' }))
         setShowTwoFactor(true)
-        setSessionId(data.sessionId || '')
         setError('Введите код из Telegram')
       } else if (data.success && data.token) {
         localStorage.setItem('admin_token', data.token)
@@ -94,7 +94,7 @@ export default function Login() {
     setError('')
 
     try {
-      const response = await fetch('http://localhost:3000/api/auth/login', {
+      const response = await fetch(`http://localhost:3001/api/auth/login-simple2`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -102,7 +102,8 @@ export default function Login() {
         body: JSON.stringify({
           email: formData.email,
           password: formData.password,
-          telegramCode: formData.telegramCode
+          telegramCode: formData.telegramCode,
+          sessionId: formData.sessionId
         })
       })
 

@@ -1,4 +1,4 @@
-import { Edit, SimpleForm, TextInput, NumberInput, BooleanInput, SelectInput, JsonInput } from 'react-admin'
+import { Edit, SimpleForm, TextInput, NumberInput, BooleanInput, SelectInput } from 'react-admin'
 
 export const ComponentEdit = () => (
   <Edit>
@@ -22,7 +22,7 @@ export const ComponentEdit = () => (
       <TextInput source="description" label="Описание (RU)" multiline rows={3} fullWidth />
       <TextInput source="descriptionEn" label="Описание (EN)" multiline rows={3} fullWidth />
       <TextInput source="model3DUrl" label="SVG URL" fullWidth />
-      <JsonInput source="specifications" label="Характеристики" />
+      <TextInput source="specifications" label="Характеристики (JSON)" multiline rows={5} fullWidth />
       <NumberInput source="price" label="Цена (₽)" />
       <NumberInput source="stock" label="На складе" />
       <BooleanInput source="active" label="Активен" />

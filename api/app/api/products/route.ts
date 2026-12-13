@@ -66,10 +66,10 @@ export async function GET(request: NextRequest) {
     await cacheSet(cacheKey, result, 300)
 
     return NextResponse.json(result)
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('Products GET error:', error)
     return NextResponse.json(
-      { error: 'Internal server error', details: error.message },
+      { error: 'Internal server error', details: error instanceof Error ? error.message : String(error) },
       { status: 500 }
     )
   }
@@ -99,10 +99,10 @@ export async function POST(request: NextRequest) {
     await cacheSet('products:*', null, 0)
 
     return NextResponse.json({ data: product }, { status: 201 })
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('Products POST error:', error)
     return NextResponse.json(
-      { error: 'Internal server error', details: error.message },
+      { error: 'Internal server error', details: error instanceof Error ? error.message : String(error) },
       { status: 500 }
     )
   }

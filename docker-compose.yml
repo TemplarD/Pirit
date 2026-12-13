@@ -4,7 +4,6 @@ services:
   # PostgreSQL база данных
   postgres:
     image: postgres:15-alpine
-    container_name: grindermaster-postgres
     environment:
       POSTGRES_DB: grindermaster
       POSTGRES_USER: postgres
@@ -13,20 +12,20 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
-      - "5433:5432"  # Сменили порт с 5432 на 5433 (избегаем конфликта)
+      - "5434:5432"
     networks:
       - grindermaster-network
     restart: unless-stopped
+    shm_size: '2gb'
 
   # Redis для кэша и сессий
   redis:
     image: redis:7-alpine
-    container_name: grindermaster-redis
     command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-redis123}
     volumes:
       - redis_data:/data
     ports:
-      - "6380:6379"  # Сменили порт с 6379 на 6380 (избегаем конфликта)
+      - "6381:6379"
     networks:
       - grindermaster-network
     restart: unless-stopped
@@ -36,19 +35,18 @@ services:
     build:
       context: ./api
       dockerfile: Dockerfile
-    container_name: grindermaster-api
     environment:
       NODE_ENV: ${NODE_ENV:-development}
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres123}@postgres:5432/grindermaster
       REDIS_URL: redis://:${REDIS_PASSWORD:-redis123}@redis:6379
       JWT_SECRET: ${JWT_SECRET:-your-super-secret-jwt-key}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-your-nextauth-secret}
-      NEXTAUTH_URL: ${DOMAIN:-http://localhost:3002}
+      NEXTAUTH_URL: http://localhost:3002
       UPLOAD_DIR: /app/uploads
     volumes:
       - ./api/uploads:/app/uploads
     ports:
-      - "3000:3000"
+      - "3001:3000"
     depends_on:
       - postgres
       - redis
@@ -62,12 +60,11 @@ services:
     build:
       context: ./admin
       dockerfile: Dockerfile
-    container_name: grindermaster-admin
     environment:
-      REACT_APP_API_URL: ${DOMAIN:-http://localhost:3002}/api
-      REACT_APP_UPLOAD_URL: ${DOMAIN:-http://localhost:3002}/uploads
+      REACT_APP_API_URL: http://localhost:3001
+      REACT_APP_UPLOAD_URL: http://localhost:3001/uploads
     ports:
-      - "3001:3000"
+      - "3003:3000"
     depends_on:
       - api
     networks:
@@ -79,11 +76,10 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: grindermaster-frontend
     environment:
       NODE_ENV: ${NODE_ENV:-development}
-      NEXT_PUBLIC_API_URL: ${DOMAIN:-http://localhost:3002}/api
-      NEXT_PUBLIC_UPLOAD_URL: ${DOMAIN:-http://localhost:3002}/uploads
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+      NEXT_PUBLIC_UPLOAD_URL: http://localhost:3001/uploads
     ports:
       - "3002:3000"
     volumes:
@@ -100,7 +96,6 @@ services:
   # Nginx балансировщик (для VPS)
   nginx:
     image: nginx:alpine
-    container_name: grindermaster-nginx
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf
       - ./nginx/ssl:/etc/nginx/ssl

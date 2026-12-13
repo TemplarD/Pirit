@@ -18,10 +18,10 @@ export async function GET(request: NextRequest) {
       session,
       timestamp: new Date().toISOString()
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('AuthSession test error:', error)
     return NextResponse.json({
-      error: error.message,
+      error: error instanceof Error ? error.message : String(error),
       timestamp: new Date().toISOString()
     }, { status: 500 })
   }

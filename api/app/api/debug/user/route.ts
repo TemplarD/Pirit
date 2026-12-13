@@ -18,10 +18,10 @@ export async function GET(request: NextRequest) {
       users,
       count: users.length
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Debug user error:', error)
     return NextResponse.json(
-      { error: error.message },
+      { error: error instanceof Error ? error.message : String(error) },
       { status: 500 }
     )
   }

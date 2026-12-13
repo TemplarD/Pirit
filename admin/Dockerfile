@@ -2,11 +2,11 @@ FROM node:18-alpine AS base
 
 # Install dependencies only when needed
 FROM base AS deps
-RUN apk add --no-cache libc6-compat
+RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
-RUN npm ci
+RUN npm ci --legacy-peer-deps
 
 # Rebuild the source code only when needed
 FROM base AS builder
@@ -14,24 +14,25 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-RUN npm run build
+# Generate Prisma client (if prisma schema exists)
+RUN if [ -f "prisma/schema.prisma" ]; then npx prisma generate; fi
 
-# Production image, copy all the files and run next
-FROM base AS runner
+RUN mkdir -p dist && npm run build
+
+# Production image
+FROM node:18-alpine AS runner
+RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
 
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
-
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
 
-USER nodejs
+# Install serve for static hosting
+RUN npm install -g serve@latest
 
-EXPOSE 3000
+EXPOSE 3003
+ENV PORT=3003
+ENV HOSTNAME="0.0.0.0"
 
-ENV PORT 3000
-ENV HOSTNAME "0.0.0.0"
-
-CMD ["npm", "run", "preview"]
+# Use serve for SPA static hosting with fallback
+CMD ["sh", "-c", "serve -s dist -l 0.0.0.0:$PORT"]

@@ -10,21 +10,6 @@ export async function middleware(request: NextRequest) {
   // Логирование всех запросов
   console.log(`📝 ${request.method} ${request.url} from ${ip}`)
 
-  // Базовая защита от DDoS (простой rate limiting по памяти)
-  const rateLimitKey = `rate_limit_${ip}`
-  const lastRequest = globalThis[rateLimitKey] || 0
-  const now = Date.now()
-  
-  // 100 запросов в час
-  if (now - lastRequest < 360) { // 3.6 секунды между запросами = 1000 в час
-    return NextResponse.json(
-      { error: 'Too many requests' },
-      { status: 429 }
-    )
-  }
-  
-  globalThis[rateLimitKey] = now
-
   // Проверка IP адреса (только для защищенных эндпоинтов)
   if (request.nextUrl.pathname.startsWith('/api/')) {
     // Публичные эндпоинты (доступны всем)
