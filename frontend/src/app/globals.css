@@ -8,6 +8,9 @@
 
 @layer base {
   :root {
+    /* Шрифты подключены локально (src/styles/fonts.css), без next/font и Google Fonts */
+    --font-inter: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-space-grotesk: 'Space Grotesk', 'Inter', system-ui, sans-serif;
     --background: #FFFFFF;
     --surface: #FAFAFA;
     --surface-secondary: #F5F5F5;
