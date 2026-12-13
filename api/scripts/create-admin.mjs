@@ -10,6 +10,7 @@
  */
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import 'dotenv/config'
 import readline from 'node:readline/promises'
 import { stdin as input, stdout as output } from 'node:process'
 

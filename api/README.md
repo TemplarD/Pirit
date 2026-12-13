@@ -1,116 +1,102 @@
 # GrinderMaster API
 
-## 🔒 Гибридная безопасность: Публичный + IP-защита
+Next.js API Routes + Prisma + PostgreSQL. Все ответы — JSON, ошибки — `{ "error": "текст" }`.
 
-### **🌐 Публичные эндпоинты (доступны всем клиентам):**
-- ✅ `GET /api/health` - проверка работы
-- ✅ `GET /api/products` - товары
-- ✅ `GET /api/services` - услуги  
-- ✅ `GET /api/categories` - категории
-- ✅ `POST /api/requests` - заявки от клиентов
+## Доступ
 
-### **🔒 Защищенные эндпоинты (только по белому IP):**
-- 🔒 `POST /api/products` - создать товар
-- 🔒 `POST /api/services` - создать услугу
-- 🔒 `POST /api/categories` - создать категорию
-- 🔒 `GET /api/admin/*` - админские функции
-- 🔒 `PUT /api/admin/requests/:id` - обновить заявку
+| Тип | Требования |
+|---|---|
+| Публичные | без авторизации |
+| Админские | заголовок `Authorization: Bearer <token>` **или** cookie `admin_token` (httpOnly), роль `ADMIN` |
+| IP-фильтр | дополнительно к авторизации для `/api/admin/*` и `/api/logs`, если задан `ADMIN_IP_ALLOWLIST` |
 
-### **Функции безопасности:**
-- ✅ **Rate limiting** - 100 запросов/час на IP
-- ✅ **White-list IP** - для админских функций
-- ✅ **Временный доступ** - для демонстраций
-- ✅ **CORS** - правильные заголовки
-- ✅ **Security headers** - защита от атак
-- ✅ **Redis кэш** - ускорение запросов
-- ✅ **Логирование** - все события безопасности
+Токен выдаёт `POST /api/auth/login`, живёт 24 часа. Второй фактор — TOTP (Google Authenticator).
 
-## 🚀 Запуск
+## Эндпоинты
 
-### **Локально:**
+### Публичные
+
+- `GET /api/health` — состояние сервиса (200 / 503), реальная проверка БД
+- `GET /api/products?category=&featured=&page=&limit=` — только опубликованные товары
+- `GET /api/products/[id]` — карточка (скрытые товары отдают 404)
+- `GET /api/services?category=&featured=&page=&limit=` — опубликованные услуги
+- `GET /api/services/[id]` — услуга
+- `GET /api/categories` — категории с числом опубликованных товаров
+- `GET /api/categories/[id]` — категория с товарами
+- `GET /api/components?category=&active=` — компоненты конструктора
+- `GET /api/assembly-nodes` — узлы сборки
+- `GET /api/configs?preset=&public=` — публичные пресеты и конфигурации
+- `POST /api/configs` — сохранить конфигурацию из конструктора (лимит 20 / 10 мин)
+- `POST /api/requests` — заявка с сайта (лимит 5 / 10 мин, поле-ловушка `website`, уведомление в Telegram)
+- `GET /api/seo`, `GET /api/navigation` — контент для SEO и меню
+- `GET /uploads/<file>` — загруженные изображения (или nginx в docker-профиле)
+
+### Админские
+
+- `POST /api/auth/login` — `{ email, password, code? }` → `{ token, user }` + httpOnly cookie
+- `POST /api/auth/verify` — проверка сессии
+- `GET/POST/DELETE /api/auth/2fa` — настройка, включение и отключение TOTP (отключение требует пароль)
+- `POST/DELETE /api/auth/telegram/bind` — привязка Telegram
+- `GET /api/requests` — список заявок (персональные данные)
+- `GET /api/admin/requests`, `PUT /api/admin/requests?id=` — заявки и смена статуса
+- `POST/PUT/DELETE /api/products[...]`, `.../services[...]`, `.../categories[...]` — CRUD каталога
+- `POST /api/components`, `POST /api/assembly-nodes` — конструктор
+- `POST /api/upload` — изображение товара (`multipart/form-data`, поле `file`, до 8 МБ, JPEG/PNG/WebP/GIF)
+- `GET/POST/DELETE /api/logs` — журнал действий админки
+- `GET /api/analytics` — сводка по каталогу и заявкам
+- `POST /api/seo`, `POST /api/navigation` — правка контента
+
+## Валидация
+
+Все входные данные проверяются zod-схемами (`lib/validation.ts`). Ошибка — 400 с массивом `issues`.
+Ошибки Prisma (`P2002`, `P2025`, `P2003`) переводятся в 409 / 404 / 400 (`lib/http-errors.ts`).
+
+## Ограничения частоты (`lib/rate-limit.ts` + `middleware.ts`)
+
+| Маршрут | Лимит |
+|---|---|
+| `POST /api/auth/login` | 10 / 10 мин на IP, плюс 8 / 10 мин на пару email+IP |
+| `POST /api/auth/2fa` | 20 / 10 мин |
+| `POST /api/requests` | 5 / 10 мин |
+| `POST /api/configs` | 20 / 10 мин |
+| остальные `/api/*` | 600 / мин |
+
+Превышение — 429 с заголовком `Retry-After`. Счётчики в памяти процесса: при нескольких инстансах
+их нужно перенести в Redis.
+
+## Запуск
+
 ```bash
 cd api
 npm install
-npm run dev
+cp .env.example .env     # DATABASE_URL, JWT_SECRET, NEXTAUTH_SECRET
+npm run dev              # http://localhost:3004
 ```
 
-### **Docker:**
+Миграции и данные:
+
 ```bash
-docker-compose up api
+npx prisma migrate deploy      # применить миграции
+npx prisma migrate dev         # новая миграция при изменении схемы
+npm run db:create-admin -- --email admin@example.com
 ```
 
-## 📋 Настройка безопасности
-
-### **1. Белый IP в .env:**
-```env
-# Добавьте свой IP в ALLOWED_IPS в lib/db.ts
-YOUR_WHITE_IP=123.45.67.89
-```
-
-### **2. Временный доступ:**
-```bash
-# Дать доступ на 1 час
-curl -X POST http://localhost:3000/api/admin/access \
-  -H "Content-Type: application/json" \
-  -d '{"ip": "123.45.67.89", "duration": 3600}'
-```
-
-### **3. Проверка доступа:**
-```bash
-# Health check (публичный)
-curl http://localhost:3000/api/health
-
-# Товары (нужен разрешенный IP)
-curl http://localhost:3000/api/products
-```
-
-## 🔍 Мониторинг
-
-### **Логи безопасности:**
-```bash
-# Все запросы логируются
-🔒 SECURITY: {"timestamp":"...","event":"RATE_LIMIT_EXCEEDED","details":{"ip":"..."}}
-
-# Временные доступы
-🔓 Temporary access granted for IP: 123.45.67.89
-```
-
-### **Rate limiting:**
-- **100 запросов в час** на IP
-- **Блокировка** при превышении
-- **Автоматическая разблокировка** через час
-
-## 🌐 Доступ извне
-
-### **Для демонстрации:**
-1. Узнайте свой IP: `curl ifconfig.me`
-2. Дайте временный доступ через API
-3. Отправьте ссылку: `http://YOUR_IP:3000`
-
-### **Постоянный доступ:**
-1. Добавьте IP в `ALLOWED_IPS`
-2. Перезапустите сервер
-3. Доступ открыт постоянно
-
-## 📊 Структура
+## Структура
 
 ```
 api/
-├── lib/db.ts          # База данных + безопасность
-├── middleware.ts      # Проверка IP + rate limiting
-├── app/api/
-│   ├── health/        # Health check
-│   ├── products/      # Товары
-│   └── admin/access/  # Управление доступом
-├── prisma/            # Схема БД
-└── Dockerfile         # Для деплоя
+├── app/api/            # маршруты
+├── app/uploads/        # отдача файлов (локально без nginx)
+├── lib/
+│   ├── auth-guard.ts   # сессии, роли, cookie
+│   ├── validation.ts   # zod-схемы
+│   ├── rate-limit.ts   # лимиты
+│   ├── ip.ts           # IP + CIDR
+│   ├── cache.ts        # кэш ответов в памяти
+│   ├── http-errors.ts  # ошибки Prisma
+│   ├── auth.ts         # bcrypt, TOTP
+│   ├── telegram.ts     # уведомления
+│   └── db.ts           # Prisma-клиент
+├── prisma/             # схема, миграции, сиды
+└── scripts/            # create-admin.mjs
 ```
-
-## 🛡️ Защита от атак
-
-- **IP фильтрация** - только разрешенные адреса
-- **Rate limiting** - 100 запросов/час
-- **CORS** - контроль доменов
-- **Security headers** - XSS, CSRF защита
-- **Логирование** - отслеживание атак
-- **Redis кэш** - снижение нагрузки на БД

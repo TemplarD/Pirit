@@ -1,9 +1,10 @@
+import { ThumbField } from './ImageUploadInput'
 import { List, Datagrid, TextField, NumberField, BooleanField, EditButton, DeleteButton, ShowButton } from 'react-admin'
 
 export const ProductList = () => (
   <List>
     <Datagrid>
-      <TextField source="id" />
+      <ThumbField source="imageUrl" label="Фото" />
       <TextField source="name" />
       <TextField source="slug" />
       <NumberField source="price" />

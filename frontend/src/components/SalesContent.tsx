@@ -1,9 +1,20 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { api, Product, Category } from '@/lib/api'
+
+const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3004/api').replace(/\/api\/?$/, '')
+
+/** Относительные пути /uploads/... живут на API-хосте, а не на фронте. */
+function imageSrc(url?: string | null): string {
+  if (!url) return ''
+  if (/^https?:\/\//.test(url)) return url
+  if (url.startsWith('/uploads/')) return `${API_ORIGIN}${url}`
+  return url
+}
 
 export default function SalesContent() {
   const { t } = useLanguage()
@@ -239,16 +250,25 @@ export default function SalesContent() {
                         transition={{ duration: 0.6, delay: 0.3 + index * 0.1 }}
                         className="bg-white dark:bg-gray-900 rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow"
                       >
-                        <div className="aspect-w-16 aspect-h-12 bg-gray-200 dark:bg-gray-700">
-                          <img
-                            src={product.imageUrl || '/api/placeholder/300/200'}
-                            alt={product.name}
-                            className="w-full h-48 object-cover"
-                          />
-                        </div>
+                        <Link href={`/sales/${product.slug}`} className="block aspect-w-16 aspect-h-12 bg-gray-200 dark:bg-gray-700">
+                          {product.imageUrl ? (
+                            <img
+                              src={imageSrc(product.imageUrl)}
+                              alt={product.name}
+                              className="w-full h-48 object-cover"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="w-full h-48 flex items-center justify-center text-gray-400 text-sm">
+                              Фото скоро появится
+                            </div>
+                          )}
+                        </Link>
                         <div className="p-6">
                           <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                            {product.name}
+                            <Link href={`/sales/${product.slug}`} className="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                              {product.name}
+                            </Link>
                           </h3>
                           <p className="text-gray-600 dark:text-gray-300 mb-4 line-clamp-2">
                             {product.description}
