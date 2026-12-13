@@ -100,7 +100,7 @@ const Window = ({ title, icon, onClose, onMinimize, children, className = '' }: 
       <div className="bg-gradient-to-r from-gray-100 to-gray-200 px-4 py-2 flex items-center justify-between border-b-2 border-blue-200">
         <div className="flex items-center gap-2">
           {icon && <span className="text-blue-600">{icon}</span>}
-          <span className="font-display font-semibold text-gray-800 text-sm">{title}</span>
+          <span className="font-display font-semibold text-gray-800 dark:text-gray-100 text-sm">{title}</span>
         </div>
         <div className="flex items-center gap-1">
           {onMinimize && (
@@ -110,7 +110,7 @@ const Window = ({ title, icon, onClose, onMinimize, children, className = '' }: 
               onClick={onMinimize}
               className="w-6 h-6 rounded-full bg-gray-300 hover:bg-gray-400 flex items-center justify-center transition-colors"
             >
-              <span className="text-gray-700 text-xs mb-0.5">□</span>
+              <span className="text-gray-700 dark:text-gray-200 text-xs mb-0.5">□</span>
             </motion.button>
           )}
           {onClose && (

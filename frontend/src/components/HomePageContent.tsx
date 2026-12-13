@@ -41,7 +41,7 @@ export default function HomePageContent() {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             viewport={{ once: true }}
-            className="text-3xl sm:text-4xl font-display font-bold text-center text-gray-900 mb-4"
+            className="text-3xl sm:text-4xl font-display font-bold text-center text-gray-900 dark:text-white mb-4"
           >
             Почему выбирают нас
           </motion.h2>
@@ -50,7 +50,7 @@ export default function HomePageContent() {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
             viewport={{ once: true }}
-            className="text-center text-gray-600 mb-16 sm:mb-20 max-w-2xl mx-auto"
+            className="text-center text-gray-600 dark:text-gray-300 mb-16 sm:mb-20 max-w-2xl mx-auto"
           >
             Профессиональные гриндеры с гарантией качества, быстрый ремонт и доставка по всей России
           </motion.p>
@@ -107,13 +107,13 @@ export default function HomePageContent() {
                 transition={{ duration: 0.6, delay: 0.1 * index }}
                 viewport={{ once: true }}
                 whileHover={{ y: -8, scale: 1.02 }}
-                className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-2xl border border-gray-100 transition-all duration-300 text-center group cursor-pointer"
+                className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg hover:shadow-2xl border border-gray-100 transition-all duration-300 text-center group cursor-pointer"
               >
                 <div className="flex justify-center mb-6">{item.icon}</div>
-                <h3 className="text-xl font-display font-semibold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors">
+                <h3 className="text-xl font-display font-semibold text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 transition-colors">
                   {item.title}
                 </h3>
-                <p className="text-gray-600 leading-relaxed">{item.description}</p>
+                <p className="text-gray-600 dark:text-gray-300 leading-relaxed">{item.description}</p>
               </motion.div>
             ))}
           </div>
@@ -144,7 +144,7 @@ export default function HomePageContent() {
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
                 viewport={{ once: true }}
-                className="text-3xl sm:text-4xl font-display font-bold text-gray-900"
+                className="text-3xl sm:text-4xl font-display font-bold text-gray-900 dark:text-white"
               >
                 О компании «Перит»
               </motion.h2>
@@ -153,7 +153,7 @@ export default function HomePageContent() {
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.3 }}
                 viewport={{ once: true }}
-                className="text-lg text-gray-600 leading-relaxed"
+                className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed"
               >
                 Мы специализируемся на продаже и сервисном обслуживании профессиональных гриндеров и ленточно-шлифовальных станков. 
                 Наши специалисты имеют сертификаты производителей и опыт более 15 лет.
@@ -163,7 +163,7 @@ export default function HomePageContent() {
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.4 }}
                 viewport={{ once: true }}
-                className="text-lg text-gray-600 leading-relaxed"
+                className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed"
               >
                 Гарантируем качество всех предоставляемых услуг и индивидуальный подход к каждому клиенту.
               </motion.p>
@@ -202,7 +202,7 @@ export default function HomePageContent() {
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.3 }}
                 viewport={{ once: true }}
-                className="bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-200"
+                className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden border border-gray-200"
               >
                 <img
                   src="https://images.unsplash.com/photo-1581091002940-e8c4a4fab7a7?auto=format&fit=crop&w=800&q=80"
@@ -210,10 +210,10 @@ export default function HomePageContent() {
                   className="w-full h-auto object-cover"
                 />
                 <div className="p-6">
-                  <h3 className="text-xl font-display font-semibold text-gray-900 mb-2">
+                  <h3 className="text-xl font-display font-semibold text-gray-900 dark:text-white mb-2">
                     Профессиональные гриндеры
                   </h3>
-                  <p className="text-gray-600 text-sm">
+                  <p className="text-gray-600 dark:text-gray-300 text-sm">
                     Широкий спектр моделей для индустриального применения
                   </p>
                 </div>

@@ -1,6 +1,10 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
+@source "../**/*.{ts,tsx}";
+@source "../../../design-system/**/*.{ts,tsx}";
+
+/* Тёмная тема переключается классом .dark на <html> (Tailwind v4) */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
