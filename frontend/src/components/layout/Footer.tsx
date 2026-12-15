@@ -98,32 +98,28 @@ function FooterContent() {
           </div>
         </div>
 
-        {/* Форма быстрой заявки */}
+        {/* Быстрая заявка: форма живёт на странице продаж, здесь — переход к ней */}
         <div className="mt-8 p-6 bg-gray-800 dark:bg-gray-900 rounded-lg">
-          <h3 className="font-semibold text-xl mb-4">{t('footer.quickRequest')}</h3>
-          <form className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <input
-              type="text"
-              placeholder={t('footer.yourName')}
-              className="px-4 py-2 bg-gray-700 dark:bg-gray-800 border border-gray-600 dark:border-gray-700 rounded-lg focus:outline-none focus:border-primary-500 text-white placeholder-gray-400"
-            />
-            <input
-              type="tel"
-              placeholder={t('footer.phone')}
-              className="px-4 py-2 bg-gray-700 dark:bg-gray-800 border border-gray-600 dark:border-gray-700 rounded-lg focus:outline-none focus:border-primary-500 text-white placeholder-gray-400"
-            />
-            <button
-              type="submit"
-              className="px-6 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors font-medium"
-            >
-              {t('footer.sendRequest')}
-            </button>
-          </form>
+          <h3 className="font-semibold text-xl mb-2">{t('footer.quickRequest')}</h3>
+          <p className="text-gray-400 text-sm mb-4">
+            Оставьте имя и телефон в форме заказа — менеджер свяжется в течение рабочего дня.
+          </p>
+          <Link
+            href="/sales#order-form"
+            className="inline-block px-6 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors font-medium"
+          >
+            {t('footer.sendRequest')}
+          </Link>
         </div>
 
         {/* Нижняя часть футера */}
         <div className="mt-8 pt-8 border-t border-gray-800 dark:border-gray-900 text-center text-gray-400">
           <p>&copy; 2024 {t('home.title')}. {t('footer.allRights')}</p>
+          <p className="mt-2 text-sm">
+            <Link href="/privacy" className="hover:text-white transition-colors underline">
+              Политика конфиденциальности
+            </Link>
+          </p>
         </div>
       </div>
     </footer>

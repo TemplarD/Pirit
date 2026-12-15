@@ -439,6 +439,16 @@ export default function SalesContent() {
                 </div>
               )}
 
+              <label className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
+                <input type="checkbox" required className="mt-1" />
+                <span>
+                  Согласен на обработку персональных данных согласно{' '}
+                  <Link href="/privacy" className="text-primary-600 underline">
+                    политике конфиденциальности
+                  </Link>
+                </span>
+              </label>
+
               <button
                 type="submit"
                 disabled={submitting}
