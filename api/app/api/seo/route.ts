@@ -1,86 +1,70 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/db'
 import { requireAuth } from '@/lib/auth-guard'
 import { readJson, seoSchema } from '@/lib/validation'
-
-/**
- * SEO-настройки страниц.
- * TODO: перенести в БД (модель SeoSettings) вместе с миграциями — сейчас
- * изменения живут в памяти процесса, чтобы не ломать админку.
- */
-
-type SeoRecord = {
-  id: string
-  page: string
-  title: string
-  description: string
-  keywords: string
-  active: boolean
-}
-
-const store: SeoRecord[] = [
-  {
-    id: 'home',
-    page: 'home',
-    title: 'ГриндерМастер — профессиональные гриндеры и ремонт',
-    description:
-      'Продажа и профессиональный ремонт гриндеров и ленточно-шлифовальных станков. Гарантия качества, сервисный центр, доставка по России.',
-    keywords: 'гриндер, ленточно-шлифовальный станок, ремонт гриндера, купить гриндер',
-    active: true,
-  },
-  {
-    id: 'sales',
-    page: 'sales',
-    title: 'Продажа гриндеров — ГриндерМастер',
-    description: 'Гриндеры и ленточно-шлифовальные станки в наличии. Подбор под задачу, доставка.',
-    keywords: 'купить гриндер, гриндер цена, ленточный шлифовальный станок',
-    active: true,
-  },
-  {
-    id: 'repair',
-    page: 'repair',
-    title: 'Ремонт гриндеров — ГриндерМастер',
-    description: 'Ремонт и обслуживание гриндеров: диагностика, замена узлов, гарантия на работы.',
-    keywords: 'ремонт гриндера, сервис гриндеров',
-    active: true,
-  },
-  {
-    id: 'constructor',
-    page: 'constructor',
-    title: 'Конструктор гриндеров — ГриндерМастер',
-    description: 'Соберите свой гриндер онлайн: узлы, компоненты и итоговая стоимость.',
-    keywords: 'конструктор гриндера, собрать гриндер',
-    active: true,
-  },
-]
+import { prismaErrorResponse } from '@/lib/http-errors'
 
 // GET /api/seo — публичный список активных SEO-настроек
-export async function GET() {
-  return NextResponse.json({
-    data: store.filter((row) => row.active),
-    pagination: { page: 1, limit: store.length, total: store.length, pages: 1 },
-  })
+export async function GET(request: NextRequest) {
+  const params = new URL(request.url).searchParams
+  const page = params.get('page')
+
+  try {
+    const data = await prisma.seoSettings.findMany({
+      where: page ? { page } : { active: true },
+      orderBy: { page: 'asc' },
+    })
+
+    return NextResponse.json({
+      data,
+      pagination: { page: 1, limit: data.length, total: data.length, pages: 1 },
+    })
+  } catch (error) {
+    return prismaErrorResponse(error, 'Не удалось получить SEO-настройки')
+  }
 }
 
-// POST /api/seo — создать запись (только администратор)
+// POST /api/seo — создать или обновить настройки страницы (только администратор)
 export async function POST(request: NextRequest) {
   const gate = await requireAuth(request)
   if (gate.response) return gate.response
 
   const parsed = await readJson(request, seoSchema)
   if (!parsed.ok) return parsed.response
+  const d = parsed.data
 
-  const record: SeoRecord = {
-    id: parsed.data.page,
-    page: parsed.data.page,
-    title: parsed.data.title,
-    description: parsed.data.description || '',
-    keywords: parsed.data.keywords || '',
-    active: parsed.data.active ?? true,
+  try {
+    const record = await prisma.seoSettings.upsert({
+      where: { page: d.page },
+      update: {
+        title: d.title,
+        description: d.description ?? null,
+        keywords: d.keywords ?? null,
+        canonical: d.canonical ?? null,
+        ogTitle: d.ogTitle ?? null,
+        ogDescription: d.ogDescription ?? null,
+        ogImage: d.ogImage ?? null,
+        twitterCard: d.twitterCard ?? null,
+        twitterTitle: d.twitterTitle ?? null,
+        active: d.active ?? true,
+      },
+      create: {
+        page: d.page,
+        title: d.title,
+        description: d.description ?? null,
+        keywords: d.keywords ?? null,
+        canonical: d.canonical ?? null,
+        ogTitle: d.ogTitle ?? null,
+        ogDescription: d.ogDescription ?? null,
+        ogImage: d.ogImage ?? null,
+        twitterCard: d.twitterCard ?? null,
+        twitterTitle: d.twitterTitle ?? null,
+        active: d.active ?? true,
+      },
+    })
+
+    return NextResponse.json({ data: record }, { status: 201 })
+  } catch (error) {
+    return prismaErrorResponse(error, 'Не удалось сохранить SEO-настройки')
   }
-
-  const existingIndex = store.findIndex((row) => row.id === record.id)
-  if (existingIndex >= 0) store[existingIndex] = record
-  else store.push(record)
-
-  return NextResponse.json({ data: record }, { status: 201 })
 }

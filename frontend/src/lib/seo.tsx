@@ -80,3 +80,41 @@ export function JsonLd({ data }: { data: Record<string, unknown> | Array<Record<
     </>
   )
 }
+
+export type SeoRecord = {
+  page: string
+  title: string
+  description?: string | null
+  keywords?: string | null
+  canonical?: string | null
+  ogImage?: string | null
+}
+
+/** SEO-настройки страницы из БД (админка). При недоступном API возвращает null. */
+export async function fetchPageSeo(page: string): Promise<SeoRecord | null> {
+  try {
+    const response = await fetch(`${API_URL}/seo?page=${encodeURIComponent(page)}`, {
+      next: { revalidate: 300 },
+    })
+    if (!response.ok) return null
+    const json = (await response.json()) as { data?: SeoRecord[] }
+    return json.data && json.data[0] ? json.data[0] : null
+  } catch {
+    return null
+  }
+}
+
+/** Metadata из БД с откатом на значения по умолчанию. */
+export function metadataFromDb(record: SeoRecord | null, fallback: SeoInput): Metadata {
+  if (!record) return buildMetadata(fallback)
+
+  return buildMetadata({
+    title: record.title || fallback.title,
+    description: record.description || fallback.description,
+    path: record.canonical || fallback.path,
+    keywords: record.keywords
+      ? record.keywords.split(',').map((item) => item.trim()).filter(Boolean)
+      : fallback.keywords,
+    image: record.ogImage || fallback.image,
+  })
+}

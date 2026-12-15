@@ -240,6 +240,42 @@ model GrinderConfig {
   @@map("grinder_configs")
 }
 
+// SEO-настройки страниц
+model SeoSettings {
+  id             String   @id @default(cuid())
+  page           String   @unique // home, sales, repair, constructor, contacts…
+  title          String
+  description    String?
+  keywords       String?
+  canonical      String?
+  ogTitle        String?
+  ogDescription  String?
+  ogImage        String?
+  twitterCard    String?
+  twitterTitle   String?
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("seo_settings")
+}
+
+// Пункты навигации сайта (шапка/футер)
+model NavigationItem {
+  id        String   @id @default(cuid())
+  type      String   @default("header") // header | footer | sidebar
+  label     String
+  url       String
+  position  String   @default("left")
+  order     Int      @default(0)
+  active    Boolean  @default(true)
+  isMain    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("navigation_items")
+}
+
 enum ComponentCategory {
   BASE
   FRAME

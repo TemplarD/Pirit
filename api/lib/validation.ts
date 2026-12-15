@@ -168,7 +168,7 @@ export const requestStatusSchema = z.object({
 })
 
 export const navigationSchema = z.object({
-  type: z.enum(['header', 'footer']),
+  type: z.enum(['header', 'footer', 'sidebar']),
   label: z.string().trim().min(1).max(120),
   url: z.string().trim().min(1).max(500),
   position: z.enum(['left', 'center', 'right']).optional(),
@@ -182,5 +182,14 @@ export const seoSchema = z.object({
   title: z.string().trim().min(1).max(300),
   description: z.string().trim().max(600).optional(),
   keywords: z.string().trim().max(600).optional(),
+  canonical: z.string().trim().max(500).optional(),
+  ogTitle: z.string().trim().max(300).optional(),
+  ogDescription: z.string().trim().max(600).optional(),
+  ogImage: z.string().trim().max(500).optional(),
+  twitterCard: z.string().trim().max(60).optional(),
+  twitterTitle: z.string().trim().max(300).optional(),
   active: z.boolean().optional(),
 })
+
+export const seoUpdateSchema = seoSchema.partial()
+export const navigationUpdateSchema = navigationSchema.partial()

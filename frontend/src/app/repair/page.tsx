@@ -2,15 +2,11 @@ import type { Metadata } from 'next'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import RepairPageWrapper from '@/components/wrappers/RepairPageWrapper'
-import { buildMetadata, JsonLd, SITE_NAME, SITE_URL } from '@/lib/seo'
+import { JsonLd, SITE_NAME, SITE_URL, fetchPageSeo, metadataFromDb } from '@/lib/seo'
 
-export const metadata: Metadata = buildMetadata({
-  title: `Ремонт оборудования | ${SITE_NAME}`,
-  description:
-    'Профессиональный ремонт гриндеров и ленточно-шлифовальных станков. Диагностика, обслуживание, модернизация с гарантией.',
-  path: '/repair',
-  keywords: ['ремонт гриндера', 'сервисное обслуживание', 'диагностика станков'],
-})
+export async function generateMetadata(): Promise<Metadata> {
+  return metadataFromDb(await fetchPageSeo('repair'), { title: `Ремонт оборудования | ${SITE_NAME}`, description: 'Профессиональный ремонт гриндеров и ленточно-шлифовальных станков. Диагностика, обслуживание, модернизация с гарантией.', path: '/repair', keywords: ['ремонт гриндера','сервисное обслуживание','диагностика станков'] })
+}
 
 export default function RepairPage() {
   const jsonLd = {

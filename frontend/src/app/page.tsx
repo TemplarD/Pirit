@@ -3,21 +3,11 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import Preloader from '@/components/ui/Preloader'
 import HomePageWrapper from '@/components/wrappers/HomePageWrapper'
-import { buildMetadata, JsonLd, SITE_NAME, SITE_URL } from '@/lib/seo'
+import { JsonLd, SITE_NAME, SITE_URL, fetchPageSeo, metadataFromDb } from '@/lib/seo'
 
-export const metadata: Metadata = buildMetadata({
-  title: `${SITE_NAME} — профессиональные гриндеры и услуги ремонта`,
-  description:
-    'Продажа и профессиональный ремонт гриндеров и ленточно-шлифовальных станков. Гарантия качества, сервисный центр, доставка по России.',
-  path: '/',
-  keywords: [
-    'гриндер',
-    'ленточно-шлифовальный станок',
-    'ремонт гриндера',
-    'купить гриндер',
-    'шлифовальный станок',
-  ],
-})
+export async function generateMetadata(): Promise<Metadata> {
+  return metadataFromDb(await fetchPageSeo('home'), { title: `${SITE_NAME} — профессиональные гриндеры и услуги ремонта`, description: 'Продажа и профессиональный ремонт гриндеров и ленточно-шлифовальных станков. Гарантия качества, сервисный центр, доставка по России.', path: '/', keywords: ['гриндер','ленточно-шлифовальный станок','ремонт гриндера','купить гриндер','шлифовальный станок'] })
+}
 
 export default function HomePage() {
   const jsonLd = {
