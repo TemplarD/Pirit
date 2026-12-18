@@ -201,6 +201,31 @@ const translations: Translations = {
   'footer.equipmentRepair': { ru: 'Ремонт оборудования', en: 'Equipment Repair' },
   'footer.diagnostics': { ru: 'Диагностика', en: 'Diagnostics' },
   'footer.maintenance': { ru: 'Обслуживание', en: 'Maintenance' },
+  // Главный экран (герой)
+  'hero.1.title': { ru: 'Профессиональные гриндеры для вашего бизнеса', en: 'Professional grinders for your business' },
+  'hero.1.subtitle': { ru: 'Надёжное оборудование для индустриального применения', en: 'Reliable equipment for industrial use' },
+  'hero.1.cta': { ru: 'Подробнее о продукции', en: 'Learn more' },
+  'hero.2.title': { ru: 'Ремонт и обслуживание — быстро и качественно', en: 'Repair and maintenance — fast and reliable' },
+  'hero.2.subtitle': { ru: 'Сервисный центр с гарантией качества на все услуги', en: 'Service center with a quality guarantee' },
+  'hero.2.cta': { ru: 'Записаться на ремонт', en: 'Book a repair' },
+  'hero.3.title': { ru: 'Доставка по России и установка на месте', en: 'Delivery across Russia and on-site installation' },
+  'hero.3.subtitle': { ru: 'Быстрая доставка и профессиональная установка оборудования', en: 'Fast delivery and professional installation' },
+  'hero.3.cta': { ru: 'Связаться с нами', en: 'Contact us' },
+
+  // Главная: преимущества и о компании
+  'home.whyTitle': { ru: 'Почему выбирают нас', en: 'Why choose us' },
+  'home.whySubtitle': { ru: 'Профессиональные гриндеры с гарантией качества, быстрый ремонт и доставка по всей России', en: 'Professional grinders with a quality guarantee, fast repairs and delivery across Russia' },
+  'home.advantage.quality.title': { ru: 'Гарантия качества', en: 'Quality guarantee' },
+  'home.advantage.quality.desc': { ru: 'Все оборудование проходит строгий контроль качества перед отправкой. Гарантия до 5 лет на все модели.', en: 'Every machine passes strict quality control before shipping. Up to 5 years warranty on all models.' },
+  'home.advantage.delivery.title': { ru: 'Быстрая доставка', en: 'Fast delivery' },
+  'home.advantage.delivery.desc': { ru: 'Доставка по России в течение 3-5 дней. Профессиональная установка на месте от наших специалистов.', en: 'Delivery across Russia within 3-5 days. Professional on-site installation by our specialists.' },
+  'home.advantage.experience.title': { ru: 'Опыт 15 лет', en: '15 years of experience' },
+  'home.advantage.experience.desc': { ru: 'Профессиональный опыт в сфере продажи и ремонта промышленного оборудования. Более 5000 довольных клиентов.', en: 'Professional experience in sales and repair of industrial equipment. Over 5000 happy customers.' },
+  'home.aboutTitle': { ru: 'О компании «ГриндерМастер»', en: 'About GrinderMaster' },
+  'home.aboutText1': { ru: 'Мы специализируемся на продаже и сервисном обслуживании профессиональных гриндеров и ленточно-шлифовальных станков. Наши специалисты имеют сертификаты производителей и опыт более 15 лет.', en: 'We sell and service professional grinders and belt sanding machines. Our specialists hold manufacturer certificates and have over 15 years of experience.' },
+  'home.aboutText2': { ru: 'Гарантируем качество всех предоставляемых услуг и индивидуальный подход к каждому клиенту.', en: 'We guarantee the quality of all our services and an individual approach to every customer.' },
+  'home.contactUs': { ru: 'Связаться с нами', en: 'Contact us' },
+
   'footer.allRights': { ru: 'Все права защищены.', en: 'All rights reserved.' },
   
   // Общие

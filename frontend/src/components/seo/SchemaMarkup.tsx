@@ -1,3 +1,5 @@
+import { COMPANY } from '@/lib/contacts'
+
 interface SchemaMarkupProps {
   type: 'LocalBusiness' | 'Product' | 'Service' | 'Review' | 'BreadcrumbList'
   data: Record<string, any>
@@ -8,28 +10,25 @@ export default function SchemaMarkup({ type, data }: SchemaMarkupProps) {
     LocalBusiness: {
       '@context': 'https://schema.org',
       '@type': 'LocalBusiness',
-      name: 'ГриндерМастер',
+      name: COMPANY.name,
       description: 'Продажа и профессиональный ремонт гриндеров и ленточно-шлифовальных станков',
       url: 'https://grindermaster.ru',
-      telephone: '+7-495-123-4567',
-      email: 'info@grindermaster.ru',
+      telephone: COMPANY.phoneDisplay,
+      email: COMPANY.email,
       address: {
         '@type': 'PostalAddress',
-        streetAddress: 'Промышленная ул., 15',
-        addressLocality: 'Москва',
+        streetAddress: COMPANY.street,
+        addressLocality: COMPANY.city,
         addressRegion: 'Московская область',
-        postalCode: '115088',
-        addressCountry: 'RU'
+        postalCode: COMPANY.postalCode,
+        addressCountry: COMPANY.country
       },
       geo: {
         '@type': 'GeoCoordinates',
         latitude: '55.7204',
         longitude: '37.6694'
       },
-      openingHours: [
-        'Mo-Fr 09:00-18:00',
-        'Sa 10:00-16:00'
-      ],
+      openingHours: [...COMPANY.hours],
       priceRange: '₽₽₽',
       paymentAccepted: ['Наличные', 'Безналичный расчет', 'Перевод'],
       currenciesAccepted: 'RUB',

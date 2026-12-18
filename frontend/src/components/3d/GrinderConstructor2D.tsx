@@ -6,6 +6,7 @@ import Link from 'next/link'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import LanguageToggle from '@/components/ui/LanguageToggle'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { COMPANY } from '@/lib/contacts'
 
 /** Данные приходят из /api/assembly-nodes (Prisma: AssemblyNode + Component). */
 type ComponentDto = {
@@ -294,8 +295,8 @@ export default function GrinderConstructor2D() {
             </nav>
 
             <div className="hidden md:flex items-center space-x-4">
-              <a href="tel:+74951234567" className="text-primary-600 dark:text-primary-400 font-semibold">
-                +7 (495) 123-45-67
+              <a href={COMPANY.phoneHref} className="text-primary-600 dark:text-primary-400 font-semibold">
+                {COMPANY.phoneDisplay}
               </a>
               <LanguageToggle />
               <ThemeToggle />

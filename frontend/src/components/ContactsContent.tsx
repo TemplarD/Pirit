@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { COMPANY } from '@/lib/contacts'
 
 export default function ContactsContent() {
   const { t } = useLanguage()
@@ -85,8 +86,8 @@ export default function ContactsContent() {
                   </div>
                   <div>
                     <h3 className="font-semibold text-gray-900 dark:text-white mb-1">{t('contacts.phone')}</h3>
-                    <a href="tel:+74951234567" className="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300">
-                      +7 (495) 123-45-67
+                    <a href={COMPANY.phoneHref} className="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300">
+                      {COMPANY.phoneDisplay}
                     </a>
                   </div>
                 </div>
@@ -100,8 +101,8 @@ export default function ContactsContent() {
                   </div>
                   <div>
                     <h3 className="font-semibold text-gray-900 dark:text-white mb-1">{t('contacts.email')}</h3>
-                    <a href="mailto:info@grindermaster.ru" className="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300">
-                      info@grindermaster.ru
+                    <a href={COMPANY.emailHref} className="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300">
+                      {COMPANY.email}
                     </a>
                   </div>
                 </div>

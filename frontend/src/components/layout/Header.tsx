@@ -6,6 +6,7 @@ import { motion } from 'framer-motion'
 import { useLanguage } from '@/contexts/LanguageContext'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import LanguageToggle from '@/components/ui/LanguageToggle'
+import { COMPANY } from '@/lib/contacts'
 
 function HeaderContent() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -47,10 +48,10 @@ function HeaderContent() {
           <div className="hidden md:flex items-center space-x-4">
             {/* Телефон */}
             <a
-              href="tel:+74951234567"
+              href={COMPANY.phoneHref}
               className="text-primary-600 dark:text-primary-400 font-semibold hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
             >
-              +7 (495) 123-45-67
+              {COMPANY.phoneDisplay}
             </a>
             
             {/* Переключатели */}
@@ -97,10 +98,10 @@ function HeaderContent() {
             ))}
             
             <a
-              href="tel:+74951234567"
+              href={COMPANY.phoneHref}
               className="block text-primary-600 dark:text-primary-400 font-semibold hover:text-primary-700 dark:hover:text-primary-300 transition-colors py-2"
             >
-              +7 (495) 123-45-67
+              {COMPANY.phoneDisplay}
             </a>
             
             {/* Переключатели в мобильном меню */}

@@ -4,6 +4,7 @@ import Footer from '@/components/layout/Footer'
 import Preloader from '@/components/ui/Preloader'
 import HomePageWrapper from '@/components/wrappers/HomePageWrapper'
 import { JsonLd, SITE_NAME, SITE_URL, fetchPageSeo, metadataFromDb } from '@/lib/seo'
+import { COMPANY } from '@/lib/contacts'
 
 export async function generateMetadata(): Promise<Metadata> {
   return metadataFromDb(await fetchPageSeo('home'), { title: `${SITE_NAME} — профессиональные гриндеры и услуги ремонта`, description: 'Продажа и профессиональный ремонт гриндеров и ленточно-шлифовальных станков. Гарантия качества, сервисный центр, доставка по России.', path: '/', keywords: ['гриндер','ленточно-шлифовальный станок','ремонт гриндера','купить гриндер','шлифовальный станок'] })
@@ -16,13 +17,13 @@ export default function HomePage() {
     name: SITE_NAME,
     description: 'Продажа и профессиональный ремонт гриндеров и ленточно-шлифовальных станков',
     url: SITE_URL,
-    telephone: '+7-495-123-4567',
-    email: 'info@grindermaster.ru',
+    telephone: COMPANY.phoneDisplay,
+    email: COMPANY.email,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Промышленная ул., 15',
-      addressLocality: 'Москва',
-      postalCode: '115088',
+      streetAddress: COMPANY.street,
+      addressLocality: COMPANY.city,
+      postalCode: COMPANY.postalCode,
       addressCountry: 'RU',
     },
   }

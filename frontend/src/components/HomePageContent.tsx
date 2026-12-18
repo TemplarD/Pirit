@@ -7,6 +7,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import HeroCarousel from '@/components/HeroCarousel';
 import StickerBanner from '@/components/StickerBanner';
 import { Button, GradientBackground } from '@/components/ui';
+import { COMPANY } from '@/lib/contacts'
 
 export default function HomePageContent() {
   const { t } = useLanguage();
@@ -43,7 +44,7 @@ export default function HomePageContent() {
             viewport={{ once: true }}
             className="text-3xl sm:text-4xl font-display font-bold text-center text-gray-900 dark:text-white mb-4"
           >
-            Почему выбирают нас
+            {t('home.whyTitle')}
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -52,7 +53,7 @@ export default function HomePageContent() {
             viewport={{ once: true }}
             className="text-center text-gray-600 dark:text-gray-300 mb-16 sm:mb-20 max-w-2xl mx-auto"
           >
-            Профессиональные гриндеры с гарантией качества, быстрый ремонт и доставка по всей России
+            {t('home.whySubtitle')}
           </motion.p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
@@ -68,8 +69,8 @@ export default function HomePageContent() {
                     />
                   </svg>
                 ),
-                title: 'Гарантия качества',
-                description: 'Все оборудование проходит строгий контроль качества перед отправкой. Гарантия до 5 лет на все модели.',
+                title: t('home.advantage.quality.title'),
+                description: t('home.advantage.quality.desc'),
               },
               {
                 icon: (
@@ -82,8 +83,8 @@ export default function HomePageContent() {
                     />
                   </svg>
                 ),
-                title: 'Быстрая доставка',
-                description: 'Доставка по России в течение 3-5 дней. Профессиональная установка на месте от наших специалистов.',
+                title: t('home.advantage.delivery.title'),
+                description: t('home.advantage.delivery.desc'),
               },
               {
                 icon: (
@@ -96,8 +97,8 @@ export default function HomePageContent() {
                     />
                   </svg>
                 ),
-                title: 'Опыт 15 лет',
-                description: 'Профессиональный опыт в сфере продажи и ремонта промышленного оборудования. Более 5000 довольных клиентов.',
+                title: t('home.advantage.experience.title'),
+                description: t('home.advantage.experience.desc'),
               },
             ].map((item, index) => (
               <motion.div
@@ -146,7 +147,7 @@ export default function HomePageContent() {
                 viewport={{ once: true }}
                 className="text-3xl sm:text-4xl font-display font-bold text-gray-900 dark:text-white"
               >
-                О компании «Перит»
+                {t('home.aboutTitle')}
               </motion.h2>
               <motion.p
                 initial={{ opacity: 0, x: -20 }}
@@ -155,8 +156,7 @@ export default function HomePageContent() {
                 viewport={{ once: true }}
                 className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed"
               >
-                Мы специализируемся на продаже и сервисном обслуживании профессиональных гриндеров и ленточно-шлифовальных станков. 
-                Наши специалисты имеют сертификаты производителей и опыт более 15 лет.
+                {t('home.aboutText1')}
               </motion.p>
               <motion.p
                 initial={{ opacity: 0, x: -20 }}
@@ -165,7 +165,7 @@ export default function HomePageContent() {
                 viewport={{ once: true }}
                 className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed"
               >
-                Гарантируем качество всех предоставляемых услуг и индивидуальный подход к каждому клиенту.
+                {t('home.aboutText2')}
               </motion.p>
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -192,7 +192,7 @@ export default function HomePageContent() {
                     </svg>
                   }
                 >
-                  <a href="/contacts">Связаться с нами</a>
+                  <a href="/contacts">{t('home.contactUs')}</a>
                 </Button>
               </motion.div>
             </div>
@@ -287,7 +287,7 @@ export default function HomePageContent() {
                 </svg>
               }
             >
-              <a href="tel:+74951234567">Позвонить нам</a>
+              <a href={COMPANY.phoneHref}>Позвонить нам</a>
             </Button>
           </motion.div>
         </div>

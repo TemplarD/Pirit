@@ -3,35 +3,43 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button, Sticker } from '@/components/ui';
+import { useLanguage } from '@/contexts/LanguageContext';
 
-const slides = [
+const SLIDES = [
   {
     id: 1,
-    title: 'Профессиональные гриндеры для вашего бизнеса',
-    subtitle: 'Надёжное оборудование для индустриального применения',
+    titleKey: 'hero.1.title',
+    subtitleKey: 'hero.1.subtitle',
     image: 'https://images.unsplash.com/photo-1581091002940-e8c4a4fab7a7?auto=format&fit=crop&w=1600&q=80',
-    cta: 'Подробнее о продукции',
+    ctaKey: 'hero.1.cta',
     ctaLink: '/sales',
   },
   {
     id: 2,
-    title: 'Ремонт и обслуживание — быстро и качественно',
-    subtitle: 'Сервисный центр с гарантией качества на все услуги',
+    titleKey: 'hero.2.title',
+    subtitleKey: 'hero.2.subtitle',
     image: 'https://images.unsplash.com/photo-1504384308090-c894fd958a26?auto=format&fit=crop&w=1600&q=80',
-    cta: 'Записаться на ремонт',
+    ctaKey: 'hero.2.cta',
     ctaLink: '/repair',
   },
   {
     id: 3,
-    title: 'Доставка по России и установка на месте',
-    subtitle: 'Быстрая доставка и профессиональная установка оборудования',
+    titleKey: 'hero.3.title',
+    subtitleKey: 'hero.3.subtitle',
     image: 'https://images.unsplash.com/photo-1494496185014-698488412357?auto=format&fit=crop&w=1600&q=80',
-    cta: 'Связаться с нами',
+    ctaKey: 'hero.3.cta',
     ctaLink: '/contacts',
   },
 ];
 
 export default function HeroCarousel() {
+  const { t } = useLanguage();
+  const slides = SLIDES.map((slide) => ({
+    ...slide,
+    title: t(slide.titleKey),
+    subtitle: t(slide.subtitleKey),
+    cta: t(slide.ctaKey),
+  }));
   const [current, setCurrent] = useState(0);
   const [autoplay, setAutoplay] = useState(true);
 

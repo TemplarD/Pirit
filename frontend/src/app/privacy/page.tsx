@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import { buildMetadata, SITE_NAME } from '@/lib/seo'
+import { COMPANY } from '@/lib/contacts'
 
 export const metadata: Metadata = buildMetadata({
   title: `Политика конфиденциальности | ${SITE_NAME}`,
@@ -58,8 +59,8 @@ export default function PrivacyPage() {
               <p>
                 Вы можете запросить сведения об обработке ваших данных, их уточнение или удаление.
                 Для этого напишите на{' '}
-                <a href="mailto:info@grindermaster.ru" className="text-primary-600 underline">
-                  info@grindermaster.ru
+                <a href={COMPANY.emailHref} className="text-primary-600 underline">
+                  {COMPANY.email}
                 </a>
                 {' '}или позвоните по телефону, указанному в разделе «Контакты».
               </p>
