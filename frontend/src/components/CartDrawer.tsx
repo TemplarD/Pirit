@@ -30,6 +30,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
   const [consent, setConsent] = useState(false)
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
   const [error, setError] = useState<string | null>(null)
+  const [orderNumber, setOrderNumber] = useState<number | null>(null)
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -38,25 +39,27 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
     setState('sending')
     setError(null)
 
-    const summary = items
-      .map((item) => `${item.name} × ${item.quantity} — ${formatPrice(item.price * item.quantity)}`)
-      .join('\n')
-
     try {
-      const response = await fetch(`${API_URL}/requests`, {
+      const response = await fetch(`${API_URL}/orders`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: form.name,
           phone: form.phone,
-          type: 'PRODUCT',
-          message: `Заказ из корзины\n${summary}\nИтого: ${formatPrice(total)}`,
+          source: 'cart',
+          items: items.map((item) => ({
+            productId: item.id,
+            name: item.name,
+            price: item.price,
+            quantity: item.quantity,
+          })),
         }),
       })
 
       const json = await response.json()
       if (!response.ok) throw new Error(json.error || 'Не удалось оформить заказ')
 
+      setOrderNumber(json.data?.number ?? null)
       setState('done')
       setForm({ name: '', phone: '' })
       setConsent(false)
@@ -106,7 +109,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {state === 'done' && (
                 <div className="p-4 rounded-lg bg-green-50 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-sm">
-                  Заказ отправлен! Менеджер свяжется с вами в ближайшее время.
+                  {orderNumber ? `Заказ №${orderNumber} оформлен!` : 'Заказ оформлен!'} Менеджер свяжется с вами в ближайшее время.
                 </div>
               )}
 

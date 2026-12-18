@@ -193,3 +193,30 @@ export const seoSchema = z.object({
 
 export const seoUpdateSchema = seoSchema.partial()
 export const navigationUpdateSchema = navigationSchema.partial()
+
+const phoneSchema = z
+  .string()
+  .trim()
+  .regex(/^[+\d][\d\s()-]{6,20}$/, 'Некорректный телефон')
+
+export const orderItemSchema = z.object({
+  productId: z.string().trim().min(1).max(64).optional(),
+  name: z.string().trim().min(1).max(200).optional(),
+  price: z.number().min(0).max(100_000_000).optional(),
+  quantity: z.number().int().min(1).max(100).default(1),
+})
+
+export const orderCreateSchema = z.object({
+  name: z.string().trim().min(2, 'Укажите имя').max(120),
+  phone: phoneSchema,
+  email: z.string().trim().email('Некорректный email').max(200).optional().or(z.literal('')),
+  comment: z.string().trim().max(2_000).optional(),
+  source: z.enum(['cart', 'constructor']).optional(),
+  items: z.array(orderItemSchema).min(1, 'Корзина пуста').max(50),
+  website: z.string().max(0).optional(),
+})
+
+export const orderStatusUpdateSchema = z.object({
+  status: z.enum(['NEW', 'PROCESSING', 'SHIPPED', 'COMPLETED', 'CANCELLED']),
+  comment: z.string().trim().max(2_000).optional(),
+})

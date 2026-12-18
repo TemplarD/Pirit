@@ -338,6 +338,59 @@ const RequestEdit = () => {
 }
 
 // SEO компоненты
+const OrderItemsField = ({ label: _label }: { label?: string }) => {
+  const record = useRecordContext()
+  const items = (record && record.items) || []
+  if (!items.length) return <span>—</span>
+  const summary = items.map((item: { name: string; quantity: number }) => `${item.name} × ${item.quantity}`).join(', ')
+  return (
+    <Tooltip title={summary} arrow>
+      <span style={{ cursor: 'help' }}>
+        {items.length} поз. · {items.reduce((sum: number, item: { quantity: number }) => sum + item.quantity, 0)} шт.
+      </span>
+    </Tooltip>
+  )
+}
+
+const OrderList = () => (
+  <List>
+    <Datagrid>
+      <NumberField source="number" label="№" />
+      <TextField source="customerName" label="Клиент" />
+      <TextField source="phone" label="Телефон" />
+      <NumberField source="total" label="Сумма, ₽" />
+      <OrderItemsField label="Состав" />
+      <TextField source="status" label="Статус" />
+      <DateField source="createdAt" label="Создан" showTime />
+      <CustomEditButton />
+    </Datagrid>
+  </List>
+)
+
+const OrderEdit = () => (
+  <Edit>
+    <SimpleForm>
+      <NumberField source="number" label="Номер заказа" />
+      <TextField source="customerName" label="Клиент" />
+      <TextField source="phone" label="Телефон" />
+      <TextField source="email" label="Email" />
+      <NumberField source="total" label="Сумма, ₽" />
+      <SelectInput
+        source="status"
+        label="Статус"
+        choices={[
+          { id: 'NEW', name: 'Новый' },
+          { id: 'PROCESSING', name: 'В обработке' },
+          { id: 'SHIPPED', name: 'Отправлен' },
+          { id: 'COMPLETED', name: 'Выполнен' },
+          { id: 'CANCELLED', name: 'Отменён' },
+        ]}
+      />
+      <TextInput source="comment" label="Комментарий" multiline fullWidth />
+    </SimpleForm>
+  </Edit>
+)
+
 const SEOList = () => {
   return (
     <List>
@@ -789,6 +842,12 @@ export default function App() {
         list={RequestList} 
         edit={RequestEdit}
         options={{ label: '📋 Заявки' }}
+      />
+      <Resource 
+        name="orders" 
+        list={OrderList} 
+        edit={OrderEdit}
+        options={{ label: '🧾 Заказы' }}
       />
       <Resource 
         name="seo" 

@@ -39,6 +39,7 @@ model Product {
   displayOnSite  Boolean   @default(true)
   sortOrder      Int       @default(0)
   requests       Request[]
+  orderItems     OrderItem[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -238,6 +239,49 @@ model GrinderConfig {
   updatedAt       DateTime @updatedAt
 
   @@map("grinder_configs")
+}
+
+// Заказы из корзины
+model Order {
+  id           String      @id @default(cuid())
+  number       Int         @default(autoincrement())
+  customerName String
+  phone        String
+  email        String?
+  comment      String?
+  total        Decimal     @default(0)
+  status       OrderStatus @default(NEW)
+  source       String      @default("cart")
+  items        OrderItem[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  // Снимок позиции на момент оформления: цена и название не зависят от будущих правок товара
+  name      String
+  price     Decimal
+  quantity  Int      @default(1)
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+enum OrderStatus {
+  NEW
+  PROCESSING
+  SHIPPED
+  COMPLETED
+  CANCELLED
 }
 
 // SEO-настройки страниц
