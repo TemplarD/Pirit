@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { api, Product, Category } from '@/lib/api'
+import CartDrawer from '@/components/CartDrawer'
+import { useCart } from '@/lib/cart'
 
 const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3004/api').replace(/\/api\/?$/, '')
 
@@ -86,6 +88,8 @@ export default function SalesContent() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const cart = useCart()
+  const [cartOpen, setCartOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitResult, setSubmitResult] = useState<{ success?: boolean; error?: string } | null>(null)
 
@@ -128,25 +132,18 @@ export default function SalesContent() {
     }
   }
 
-  const handleBuyClick = (product: any) => {
-    // Заполняем форму данными о товаре
-    setFormData(prev => ({
-      ...prev,
-      product: product.name
-    }))
-    
-    // Прокручиваем к форме заказа
-    const formElement = document.getElementById('order-form')
-    if (formElement) {
-      formElement.scrollIntoView({ behavior: 'smooth' })
-    }
-    
-    // Анимация кнопки
-    const button = event?.target as HTMLElement
-    if (button) {
-      button.classList.add('scale-95')
-      setTimeout(() => button.classList.remove('scale-95'), 150)
-    }
+  const handleBuyClick = (product: Product) => {
+    cart.add(
+      {
+        id: product.id,
+        name: product.name,
+        slug: product.slug,
+        price: Number(product.price) || 0,
+        imageUrl: product.imageUrl,
+      },
+      1
+    )
+    setCartOpen(true)
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -530,6 +527,24 @@ export default function SalesContent() {
           </motion.div>
         </div>
       </section>
+
+      {/* Плавающая кнопка корзины */}
+      <button
+        onClick={() => setCartOpen(true)}
+        className="fixed bottom-6 right-6 z-[80] w-14 h-14 rounded-full bg-primary-600 text-white shadow-xl hover:bg-primary-700 transition-colors flex items-center justify-center"
+        aria-label="Открыть корзину"
+      >
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 4.6A1 1 0 005.6 19H19M9 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z" />
+        </svg>
+        {cart.count > 0 && (
+          <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1 rounded-full bg-accent-500 text-gray-900 text-xs font-bold flex items-center justify-center">
+            {cart.count}
+          </span>
+        )}
+      </button>
+
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
     </>
   )
 }
