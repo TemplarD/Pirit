@@ -61,7 +61,7 @@ export default function SalesContent() {
       setTotalProducts(productsResponse.pagination.total)
     } catch (err) {
       console.error('Failed to load products:', err)
-      setError('Не удалось загрузить товары. Попробуйте позже.')
+      setError('sales.loadError')
     } finally {
       setLoading(false)
     }
@@ -217,13 +217,13 @@ export default function SalesContent() {
           {loading && (
             <div className="text-center py-12">
               <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
-              <p className="mt-4 text-gray-600 dark:text-gray-300">Загрузка товаров...</p>
+              <p className="mt-4 text-gray-600 dark:text-gray-300">{t('common.loadingSales')}</p>
             </div>
           )}
 
           {error && (
             <div className="text-center py-12">
-              <div className="text-red-600 dark:text-red-400 text-lg">{error}</div>
+              <div className="text-red-600 dark:text-red-400 text-lg">{t(error)}</div>
             </div>
           )}
 
@@ -233,7 +233,7 @@ export default function SalesContent() {
               {products.length === 0 ? (
                 <div className="text-center py-12">
                   <p className="text-gray-600 dark:text-gray-300 text-lg">
-                    Товары в данной категории отсутствуют
+                    {t('sales.empty')}
                   </p>
                 </div>
               ) : (
@@ -257,7 +257,7 @@ export default function SalesContent() {
                             />
                           ) : (
                             <div className="w-full h-48 flex items-center justify-center text-gray-400 text-sm">
-                              Фото скоро появится
+                              {t('common.noPhoto')}
                             </div>
                           )}
                         </Link>
@@ -299,11 +299,11 @@ export default function SalesContent() {
                         disabled={currentPage === 1}
                         className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-gray-700"
                       >
-                        Назад
+                        {t('common.back')}
                       </button>
                       
                       <span className="px-4 py-2 text-gray-600 dark:text-gray-300">
-                        Страница {currentPage} из {totalPages} ({totalProducts} товаров)
+                        {t('sales.page')} {currentPage} / {totalPages} ({totalProducts})
                       </span>
                       
                       <button
@@ -311,7 +311,7 @@ export default function SalesContent() {
                         disabled={currentPage === totalPages}
                         className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-gray-700"
                       >
-                        Вперёд
+                        {t('common.next')}
                       </button>
                     </motion.div>
                   )}
@@ -439,9 +439,9 @@ export default function SalesContent() {
               <label className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
                 <input type="checkbox" required className="mt-1" />
                 <span>
-                  Согласен на обработку персональных данных согласно{' '}
+                  {t('common.consent')}{' '}
                   <Link href="/privacy" className="text-primary-600 underline">
-                    политике конфиденциальности
+                    {t('common.privacyLink')}
                   </Link>
                 </span>
               </label>
@@ -457,7 +457,7 @@ export default function SalesContent() {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                     </svg>
-                    Отправка...
+                    {t('common.sending')}
                   </>
                 ) : (
                   t('sales.form.submitButton')

@@ -201,6 +201,22 @@ const translations: Translations = {
   'footer.equipmentRepair': { ru: 'Ремонт оборудования', en: 'Equipment Repair' },
   'footer.diagnostics': { ru: 'Диагностика', en: 'Diagnostics' },
   'footer.maintenance': { ru: 'Обслуживание', en: 'Maintenance' },
+  // Общие подписи
+  'common.loadingSales': { ru: 'Загрузка товаров...', en: 'Loading products...' },
+  'common.loadingServices': { ru: 'Загрузка услуг...', en: 'Loading services...' },
+  'common.noPhoto': { ru: 'Фото скоро появится', en: 'Photo coming soon' },
+  'common.back': { ru: 'Назад', en: 'Back' },
+  'common.next': { ru: 'Вперёд', en: 'Next' },
+  'common.sending': { ru: 'Отправка...', en: 'Sending...' },
+  'common.consent': { ru: 'Согласен на обработку персональных данных согласно', en: 'I agree to the processing of personal data according to' },
+  'common.privacyLink': { ru: 'политике конфиденциальности', en: 'the privacy policy' },
+  'common.warranty': { ru: 'Гарантия', en: 'Warranty' },
+  'sales.loadError': { ru: 'Не удалось загрузить товары. Попробуйте позже.', en: 'Failed to load products. Please try again later.' },
+  'sales.empty': { ru: 'Товары в данной категории отсутствуют', en: 'No products in this category' },
+  'sales.page': { ru: 'Страница', en: 'Page' },
+  'repair.loadError': { ru: 'Не удалось загрузить услуги. Попробуйте позже.', en: 'Failed to load services. Please try again later.' },
+  'repair.empty': { ru: 'Услуги в данной категории отсутствуют', en: 'No services in this category' },
+
   // Главный экран (герой)
   'hero.1.title': { ru: 'Профессиональные гриндеры для вашего бизнеса', en: 'Professional grinders for your business' },
   'hero.1.subtitle': { ru: 'Надёжное оборудование для индустриального применения', en: 'Reliable equipment for industrial use' },

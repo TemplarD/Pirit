@@ -40,7 +40,7 @@ export default function RepairContent() {
       setServices(servicesResponse.data)
     } catch (err) {
       console.error('Failed to load services:', err)
-      setError('Не удалось загрузить услуги. Попробуйте позже.')
+      setError('repair.loadError')
     } finally {
       setLoading(false)
     }
@@ -192,13 +192,13 @@ export default function RepairContent() {
           {loading && (
             <div className="text-center py-12">
               <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
-              <p className="mt-4 text-gray-600 dark:text-gray-300">Загрузка услуг...</p>
+              <p className="mt-4 text-gray-600 dark:text-gray-300">{t('common.loadingServices')}</p>
             </div>
           )}
 
           {error && (
             <div className="text-center py-12">
-              <div className="text-red-600 dark:text-red-400 text-lg">{error}</div>
+              <div className="text-red-600 dark:text-red-400 text-lg">{t(error)}</div>
             </div>
           )}
 
@@ -208,7 +208,7 @@ export default function RepairContent() {
               {services.length === 0 ? (
                 <div className="text-center py-12 col-span-full">
                   <p className="text-gray-600 dark:text-gray-300 text-lg">
-                    Услуги в данной категории отсутствуют
+                    {t('repair.empty')}
                   </p>
                 </div>
               ) : (
@@ -247,7 +247,7 @@ export default function RepairContent() {
                             <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
                               <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                             </svg>
-                            Гарантия
+                            {t('common.warranty')}
                           </div>
                         )}
                       </div>
@@ -388,9 +388,9 @@ export default function RepairContent() {
               <label className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
                 <input type="checkbox" required className="mt-1" />
                 <span>
-                  Согласен на обработку персональных данных согласно{' '}
+                  {t('common.consent')}{' '}
                   <Link href="/privacy" className="text-primary-600 underline">
-                    политике конфиденциальности
+                    {t('common.privacyLink')}
                   </Link>
                 </span>
               </label>
@@ -406,7 +406,7 @@ export default function RepairContent() {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                     </svg>
-                    Отправка...
+                    {t('common.sending')}
                   </>
                 ) : (
                   t('repair.form.submitButton')
