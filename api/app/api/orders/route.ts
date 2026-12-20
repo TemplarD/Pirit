@@ -3,6 +3,8 @@ import { prisma } from '@/lib/db'
 import { requireAuth } from '@/lib/auth-guard'
 import { readJson, orderCreateSchema } from '@/lib/validation'
 import { prismaErrorResponse } from '@/lib/http-errors'
+import { telegramService } from '@/lib/telegram'
+import { escapeHtml } from '@/lib/html'
 
 // GET /api/orders — список заказов (только администратор)
 export async function GET(request: NextRequest) {
@@ -93,6 +95,26 @@ export async function POST(request: NextRequest) {
       },
       include: { items: true },
     })
+
+    // Уведомление менеджеру в Telegram (не блокирует ответ клиенту)
+    const chatId = process.env.TELEGRAM_CHAT_ID
+    if (chatId && process.env.TELEGRAM_BOT_TOKEN) {
+      const lines = [
+        `🧾 <b>Новый заказ №${order.number}</b>`,
+        `Клиент: ${escapeHtml(order.customerName)}`,
+        `Телефон: ${escapeHtml(order.phone)}`,
+        ...order.items.map(
+          (item) =>
+            `• ${escapeHtml(item.name)} × ${item.quantity} — ${Number(item.price) * item.quantity} ₽`
+        ),
+        `Итого: ${total} ₽`,
+      ]
+      if (order.comment) lines.push(`Комментарий: ${escapeHtml(order.comment.slice(0, 500))}`)
+
+      telegramService.sendMessage(chatId, lines.join('\n'), 'HTML').catch((error) => {
+        console.error('Telegram order notify error:', error instanceof Error ? error.message : error)
+      })
+    }
 
     return NextResponse.json({ data: order }, { status: 201 })
   } catch (error) {

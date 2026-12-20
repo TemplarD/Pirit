@@ -298,7 +298,7 @@ const RequestList = () => {
         <TextField source="phone" label="Телефон" />
         <TextField source="email" label="Email" />
         <TextField source="type" label="Тип" />
-        <TextField source="status" label="Статус" />
+        <StatusField label="Статус" />
         <DateField source="createdAt" label="Создана" />
         <CustomEditButton />
         <CustomDeleteButton />
@@ -338,6 +338,20 @@ const RequestEdit = () => {
 }
 
 // SEO компоненты
+const STATUS_LABELS: Record<string, string> = {
+  NEW: 'Новый',
+  PROCESSING: 'В обработке',
+  SHIPPED: 'Отправлен',
+  COMPLETED: 'Выполнен',
+  CANCELLED: 'Отменён',
+}
+
+const StatusField = ({ label: _label }: { label?: string }) => {
+  const record = useRecordContext()
+  const value = record && record.status
+  return <span>{STATUS_LABELS[value] || value || '—'}</span>
+}
+
 const OrderItemsField = ({ label: _label }: { label?: string }) => {
   const record = useRecordContext()
   const items = (record && record.items) || []
@@ -360,7 +374,7 @@ const OrderList = () => (
       <TextField source="phone" label="Телефон" />
       <NumberField source="total" label="Сумма, ₽" />
       <OrderItemsField label="Состав" />
-      <TextField source="status" label="Статус" />
+      <StatusField label="Статус" />
       <DateField source="createdAt" label="Создан" showTime />
       <CustomEditButton />
     </Datagrid>
