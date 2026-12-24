@@ -6,7 +6,7 @@ import Link from 'next/link'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import LanguageToggle from '@/components/ui/LanguageToggle'
 import { useLanguage } from '@/contexts/LanguageContext'
-import { COMPANY } from '@/lib/contacts'
+import { useSettings } from '@/contexts/SettingsContext';
 
 /** Данные приходят из /api/assembly-nodes (Prisma: AssemblyNode + Component). */
 type ComponentDto = {
@@ -92,6 +92,7 @@ function formatPrice(value: number): string {
 
 export default function GrinderConstructor2D() {
   const { t } = useLanguage()
+  const { settings, phoneHref } = useSettings()
 
   const [nodes, setNodes] = useState<AssemblyNodeDto[]>([])
   const [loading, setLoading] = useState(true)
@@ -295,8 +296,8 @@ export default function GrinderConstructor2D() {
             </nav>
 
             <div className="hidden md:flex items-center space-x-4">
-              <a href={COMPANY.phoneHref} className="text-primary-600 dark:text-primary-400 font-semibold">
-                {COMPANY.phoneDisplay}
+              <a href={phoneHref} className="text-primary-600 dark:text-primary-400 font-semibold">
+                {settings.phone}
               </a>
               <LanguageToggle />
               <ThemeToggle />

@@ -4,13 +4,14 @@ import dynamic from 'next/dynamic';
 import React from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useSettings } from '@/contexts/SettingsContext';
 import HeroCarousel from '@/components/HeroCarousel';
 import StickerBanner from '@/components/StickerBanner';
 import { Button, GradientBackground } from '@/components/ui';
-import { COMPANY } from '@/lib/contacts'
 
 export default function HomePageContent() {
   const { t } = useLanguage();
+  const { settings, phoneHref } = useSettings()
   const ref = React.useRef(null);
   const { scrollYProgress } = useScroll({ target: ref });
   const y = useTransform(scrollYProgress, [0, 1], [0, 50]);
@@ -287,7 +288,7 @@ export default function HomePageContent() {
                 </svg>
               }
             >
-              <a href={COMPANY.phoneHref}>Позвонить нам</a>
+              <a href={phoneHref}>Позвонить нам</a>
             </Button>
           </motion.div>
         </div>

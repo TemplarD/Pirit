@@ -154,9 +154,17 @@ export default function RepairContent() {
             <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
               {t('repair.title')}
             </h1>
-            <p className="text-xl text-gray-600 dark:text-gray-300">
+            <p className="text-xl text-gray-600 dark:text-gray-300 text-balance mx-auto max-w-3xl">
               {t('repair.subtitle')}
             </p>
+            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <a
+                href="#repair-form"
+                className="inline-flex items-center justify-center rounded-lg bg-primary-600 px-6 py-3 font-medium text-white transition-colors hover:bg-primary-700"
+              >
+                {t('sales.ctaConsult')}
+              </a>
+            </div>
           </motion.div>
         </div>
       </section>

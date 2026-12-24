@@ -201,6 +201,15 @@ const translations: Translations = {
   'footer.equipmentRepair': { ru: 'Ремонт оборудования', en: 'Equipment Repair' },
   'footer.diagnostics': { ru: 'Диагностика', en: 'Diagnostics' },
   'footer.maintenance': { ru: 'Обслуживание', en: 'Maintenance' },
+  // Кнопки под заголовком каталога
+  'sales.ctaOrder': { ru: 'Оформить заказ', en: 'Place an order' },
+  'sales.ctaConsult': { ru: 'Задать вопрос', en: 'Ask a question' },
+
+  // Подвал и доставка
+  'footer.quickRequestText': { ru: 'Оставьте имя и телефон в форме заказа — менеджер свяжется в течение рабочего дня.', en: 'Leave your name and phone in the order form — our manager will contact you within one business day.' },
+  'footer.privacy': { ru: 'Политика конфиденциальности', en: 'Privacy policy' },
+  'sales.deliveryTitle': { ru: 'Доставка и оплата', en: 'Delivery and payment' },
+
   // Общие подписи
   'common.loadingSales': { ru: 'Загрузка товаров...', en: 'Loading products...' },
   'common.loadingServices': { ru: 'Загрузка услуг...', en: 'Loading services...' },

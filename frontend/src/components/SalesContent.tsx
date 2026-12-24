@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { useSettings } from '@/contexts/SettingsContext'
 import { api, Product, Category } from '@/lib/api'
 import CartDrawer from '@/components/CartDrawer'
 import { useCart } from '@/lib/cart'
@@ -20,6 +21,7 @@ function imageSrc(url?: string | null): string {
 
 export default function SalesContent() {
   const { t } = useLanguage()
+  const { settings } = useSettings()
   
   // Состояния
   const [products, setProducts] = useState<Product[]>([])
@@ -179,9 +181,23 @@ export default function SalesContent() {
             <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
               {t('sales.title')}
             </h1>
-            <p className="text-xl text-gray-600 dark:text-gray-300">
+            <p className="text-xl text-gray-600 dark:text-gray-300 text-balance mx-auto max-w-3xl">
               {t('sales.subtitle')}
             </p>
+            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <a
+                href="#order-form"
+                className="inline-flex items-center justify-center rounded-lg bg-primary-600 px-6 py-3 font-medium text-white transition-colors hover:bg-primary-700"
+              >
+                {t('sales.ctaOrder')}
+              </a>
+              <a
+                href="/contacts"
+                className="inline-flex items-center justify-center rounded-lg border border-gray-300 dark:border-gray-600 px-6 py-3 font-medium text-gray-700 dark:text-gray-200 transition-colors hover:border-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
+              >
+                {t('sales.ctaConsult')}
+              </a>
+            </div>
           </motion.div>
         </div>
       </section>
@@ -335,6 +351,13 @@ export default function SalesContent() {
               {t('sales.orderFormTitle')}
             </h2>
             
+            {settings.deliveryText && (
+              <div className="mb-6 p-4 rounded-lg bg-primary-50 dark:bg-primary-900/20 border border-primary-100 dark:border-primary-800 text-sm text-gray-700 dark:text-gray-200">
+                <p className="font-semibold mb-1">{t('sales.deliveryTitle')}</p>
+                <p className="whitespace-pre-line">{settings.deliveryText}</p>
+              </div>
+            )}
+
             <form onSubmit={handleSubmit} id="order-form" className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>

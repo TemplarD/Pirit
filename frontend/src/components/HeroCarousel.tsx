@@ -116,7 +116,7 @@ export default function HeroCarousel() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.4, duration: 0.5 }}
-                  className="text-lg sm:text-xl text-gray-100 drop-shadow-lg max-w-xl ml-auto"
+                  className="text-lg sm:text-xl text-gray-100 drop-shadow-lg max-w-xl ml-auto text-balance"
                 >
                   {slide.subtitle}
                 </motion.p>
