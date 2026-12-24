@@ -46,7 +46,7 @@ function HeaderContent() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative font-medium transition-colors ${
+                  className={`relative py-2 font-medium transition-colors ${
                     active
                       ? 'text-primary-600 dark:text-primary-400'
                       : 'text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400'
@@ -54,7 +54,7 @@ function HeaderContent() {
                 >
                   {item.name}
                   {active && (
-                    <span className="absolute -bottom-5 left-0 right-0 h-0.5 rounded bg-primary-600 dark:bg-primary-400" />
+                    <span className="absolute -bottom-2.5 left-0 right-0 h-0.5 rounded bg-primary-600 dark:bg-primary-400" />
                   )}
                 </Link>
               )

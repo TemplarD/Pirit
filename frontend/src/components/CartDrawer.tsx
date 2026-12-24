@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useCart } from '@/lib/cart'
+import { useLanguage } from '@/contexts/LanguageContext'
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3004/api').replace(/\/$/, '')
 const API_ORIGIN = API_URL.replace(/\/api$/, '')
@@ -26,6 +27,7 @@ function imageSrc(url?: string | null): string {
 
 export default function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { items, total, updateQuantity, remove, clear } = useCart()
+  const { t } = useLanguage()
   const [form, setForm] = useState({ name: '', phone: '' })
   const [consent, setConsent] = useState(false)
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
@@ -57,7 +59,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
       })
 
       const json = await response.json()
-      if (!response.ok) throw new Error(json.error || 'Не удалось оформить заказ')
+      if (!response.ok) throw new Error(json.error || t('cart.errorOrder'))
 
       setOrderNumber(json.data?.number ?? null)
       setState('done')
@@ -66,7 +68,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
       clear()
     } catch (submitError) {
       setState('error')
-      setError(submitError instanceof Error ? submitError.message : 'Ошибка отправки')
+      setError(submitError instanceof Error ? submitError.message : t('cart.errorSending'))
     }
   }
 
@@ -90,17 +92,17 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
             transition={{ type: 'tween', duration: 0.25 }}
             className="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-white dark:bg-gray-900 shadow-2xl z-[100] flex flex-col"
             role="dialog"
-            aria-label="Корзина"
+            aria-label={t('cart.title')}
           >
             <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
               <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-                Корзина {items.length > 0 && <span className="text-gray-500 dark:text-gray-400">({items.length})</span>}
+                {t('cart.title')} {items.length > 0 && <span className="text-gray-500 dark:text-gray-400">({items.length})</span>}
               </h2>
               <button
                 type="button"
                 onClick={onClose}
                 className="w-9 h-9 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300"
-                aria-label="Закрыть корзину"
+                aria-label={t('cart.close')}
               >
                 ✕
               </button>
@@ -109,15 +111,15 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {state === 'done' && (
                 <div className="p-4 rounded-lg bg-green-50 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-sm">
-                  {orderNumber ? `Заказ №${orderNumber} оформлен!` : 'Заказ оформлен!'} Менеджер свяжется с вами в ближайшее время.
+                  {orderNumber ? t('cart.orderPlacedNumber').replace('{n}', String(orderNumber)) : t('cart.orderPlaced')} {t('cart.orderNote')}
                 </div>
               )}
 
               {items.length === 0 && state !== 'done' && (
                 <div className="text-center py-10 text-gray-500 dark:text-gray-400">
-                  <p className="mb-3">Корзина пуста</p>
+                  <p className="mb-3">{t('cart.empty')}</p>
                   <Link href="/sales" onClick={onClose} className="text-primary-600 underline">
-                    Перейти к товарам
+                    {t('cart.toProducts')}
                   </Link>
                 </div>
               )}
@@ -132,7 +134,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
                       <img src={imageSrc(item.imageUrl)} alt={item.name} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-[10px] text-gray-400">
-                        нет фото
+                        {t('cart.noPhoto')}
                       </div>
                     )}
                   </div>
@@ -154,7 +156,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
                         type="button"
                         onClick={() => updateQuantity(item.id, item.quantity - 1)}
                         className="w-7 h-7 rounded border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200"
-                        aria-label="Меньше"
+                        aria-label={t('cart.less')}
                       >
                         −
                       </button>
@@ -163,7 +165,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
                         type="button"
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
                         className="w-7 h-7 rounded border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200"
-                        aria-label="Больше"
+                        aria-label={t('cart.more')}
                       >
                         +
                       </button>
@@ -172,7 +174,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
                         onClick={() => remove(item.id)}
                         className="ml-auto text-xs text-gray-500 hover:text-red-600"
                       >
-                        удалить
+                        {t('cart.remove')}
                       </button>
                     </div>
                   </div>
@@ -187,7 +189,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
             {items.length > 0 && (
               <form onSubmit={submit} className="p-4 border-t border-gray-200 dark:border-gray-700 space-y-3">
                 <div className="flex items-center justify-between text-base font-bold">
-                  <span className="text-gray-900 dark:text-white">Итого</span>
+                  <span className="text-gray-900 dark:text-white">{t('cart.total')}</span>
                   <span className="text-primary-600 dark:text-primary-400">{formatPrice(total)}</span>
                 </div>
 
@@ -195,7 +197,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
                   required
                   value={form.name}
                   onChange={(event) => setForm((prev) => ({ ...prev, name: event.target.value }))}
-                  placeholder="Ваше имя"
+                  placeholder={t('sales.form.name')}
                   className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm"
                 />
                 <input
@@ -203,7 +205,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
                   type="tel"
                   value={form.phone}
                   onChange={(event) => setForm((prev) => ({ ...prev, phone: event.target.value }))}
-                  placeholder="+7 (999) 123-45-67"
+                  placeholder={t('sales.form.phonePlaceholder')}
                   className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm"
                 />
                 <label className="flex items-start gap-2 text-xs text-gray-600 dark:text-gray-400">
@@ -215,9 +217,9 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
                     className="mt-0.5"
                   />
                   <span>
-                    Согласен на обработку персональных данных согласно{' '}
+                    {t('common.consent')}{' '}
                     <Link href="/privacy" className="text-primary-600 underline">
-                      политике конфиденциальности
+                      {t('common.privacyLink')}
                     </Link>
                   </span>
                 </label>
@@ -229,7 +231,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
                   disabled={state === 'sending'}
                   className="w-full px-4 py-3 rounded-lg bg-primary-600 text-white font-semibold hover:bg-primary-700 disabled:opacity-50"
                 >
-                  {state === 'sending' ? 'Отправляем…' : 'Оформить заказ'}
+                  {state === 'sending' ? t('common.sending') : t('cart.checkout')}
                 </button>
               </form>
             )}

@@ -142,7 +142,7 @@ export default function HomePageContent() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div className="space-y-6">
               <motion.h2
-                initial={{ opacity: 0, x: -20 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
                 viewport={{ once: true }}
@@ -151,7 +151,7 @@ export default function HomePageContent() {
                 {t('home.aboutTitle')}
               </motion.h2>
               <motion.p
-                initial={{ opacity: 0, x: -20 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.3 }}
                 viewport={{ once: true }}
@@ -160,7 +160,7 @@ export default function HomePageContent() {
                 {t('home.aboutText1')}
               </motion.p>
               <motion.p
-                initial={{ opacity: 0, x: -20 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.4 }}
                 viewport={{ once: true }}
@@ -199,7 +199,7 @@ export default function HomePageContent() {
             </div>
             <div className="relative">
               <motion.div
-                initial={{ opacity: 0, x: 20 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.3 }}
                 viewport={{ once: true }}
@@ -212,10 +212,10 @@ export default function HomePageContent() {
                 />
                 <div className="p-6">
                   <h3 className="text-xl font-display font-semibold text-gray-900 dark:text-white mb-2">
-                    Профессиональные гриндеры
+                    {t('home.aboutFeatureTitle')}
                   </h3>
                   <p className="text-gray-600 dark:text-gray-300 text-sm">
-                    Широкий спектр моделей для индустриального применения
+                    {t('home.aboutFeatureText')}
                   </p>
                 </div>
               </motion.div>
@@ -240,7 +240,7 @@ export default function HomePageContent() {
             viewport={{ once: true }}
             className="text-3xl sm:text-4xl font-display font-bold mb-6"
           >
-            Готовы начать сотрудничество?
+            {t('home.ctaTitle')}
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -249,7 +249,7 @@ export default function HomePageContent() {
             viewport={{ once: true }}
             className="text-lg sm:text-xl mb-8 sm:mb-10 max-w-2xl mx-auto opacity-90"
           >
-            Свяжитесь с нами сегодня, и мы поможем выбрать оптимальное оборудование для вашего бизнеса
+            {t('home.ctaText')}
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}

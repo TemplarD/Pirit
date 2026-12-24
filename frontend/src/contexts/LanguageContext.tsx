@@ -210,6 +210,47 @@ const translations: Translations = {
   'footer.privacy': { ru: 'Политика конфиденциальности', en: 'Privacy policy' },
   'sales.deliveryTitle': { ru: 'Доставка и оплата', en: 'Delivery and payment' },
 
+  // Конструктор: подсказки и кнопки
+  'constructor.panelHint': { ru: 'Панель появится, когда в базе будут узлы и компоненты.', en: 'The panel will appear once nodes and components are added to the database.' },
+  'constructor.orderAssembly': { ru: 'Заказать сборку', en: 'Order assembly' },
+  'constructor.requestSent': { ru: 'Заявка отправлена — менеджер свяжется с вами.', en: 'Request sent — our manager will contact you.' },
+
+  // Главная: о компании и призыв к действию
+  'home.aboutFeatureTitle': { ru: 'Профессиональные гриндеры', en: 'Professional grinders' },
+  'home.aboutFeatureText': { ru: 'Широкий спектр моделей для индустриального применения', en: 'A wide range of models for industrial use' },
+  'home.ctaTitle': { ru: 'Готовы начать сотрудничество?', en: 'Ready to work with us?' },
+  'home.ctaText': { ru: 'Свяжитесь с нами сегодня, и мы поможем выбрать оптимальное оборудование для вашего бизнеса', en: 'Contact us today and we will help you choose the right equipment for your business' },
+
+  // Корзина
+  'cart.title': { ru: 'Корзина', en: 'Cart' },
+  'cart.close': { ru: 'Закрыть корзину', en: 'Close cart' },
+  'cart.empty': { ru: 'Корзина пуста', en: 'Your cart is empty' },
+  'cart.toProducts': { ru: 'Перейти к товарам', en: 'Browse products' },
+  'cart.total': { ru: 'Итого', en: 'Total' },
+  'cart.checkout': { ru: 'Оформить заказ', en: 'Checkout' },
+  'cart.remove': { ru: 'удалить', en: 'remove' },
+  'cart.noPhoto': { ru: 'нет фото', en: 'no photo' },
+  'cart.less': { ru: 'Меньше', en: 'Decrease' },
+  'cart.more': { ru: 'Больше', en: 'Increase' },
+  'cart.orderPlaced': { ru: 'Заказ оформлен!', en: 'Order placed!' },
+  'cart.orderPlacedNumber': { ru: 'Заказ №{n} оформлен!', en: 'Order #{n} placed!' },
+  'cart.orderNote': { ru: 'Менеджер свяжется с вами в ближайшее время.', en: 'Our manager will contact you shortly.' },
+  'cart.errorOrder': { ru: 'Не удалось оформить заказ', en: 'Could not place the order' },
+  'cart.errorSending': { ru: 'Ошибка отправки', en: 'Sending failed' },
+
+  // Переключатель темы
+  'theme.toDark': { ru: 'Переключить на тёмную тему', en: 'Switch to dark theme' },
+  'theme.toLight': { ru: 'Переключить на светлую тему', en: 'Switch to light theme' },
+
+  // Конструктор: загрузка и отправка
+  'constructor.loading': { ru: 'Загружаем компоненты…', en: 'Loading components…' },
+  'constructor.unavailable': { ru: 'Конструктор пока недоступен', en: 'Constructor is unavailable' },
+  'constructor.unavailableReason': { ru: 'Причина:', en: 'Reason:' },
+  'constructor.noNodes': { ru: 'В базе нет узлов сборки — добавьте их в админке.', en: 'No assembly nodes in the database — add them in the admin panel.' },
+  'constructor.saving': { ru: 'Сохраняем…', en: 'Saving…' },
+  'constructor.sending': { ru: 'Отправляем…', en: 'Sending…' },
+  'constructor.submitRequest': { ru: 'Отправить заявку', en: 'Send request' },
+
   // Общие подписи
   'common.loadingSales': { ru: 'Загрузка товаров...', en: 'Loading products...' },
   'common.loadingServices': { ru: 'Загрузка услуг...', en: 'Loading services...' },
@@ -268,32 +309,48 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>('ru')
+export function LanguageProvider({
+  children,
+  initialLanguage = 'ru',
+}: {
+  children: React.ReactNode
+  /** Язык, определённый на сервере по cookie — чтобы не было прыжка текста RU→EN */
+  initialLanguage?: Language
+}) {
+  const [language, setLanguage] = useState<Language>(initialLanguage)
 
   useEffect(() => {
-    // Получаем язык из cookies или localStorage
-    const savedLanguage = (document.cookie
-      .split('; ')
-      .find(row => row.startsWith('language='))
-      ?.split('=')[1] || 
-      localStorage.getItem('language') || 
-      'ru') as 'ru' | 'en'
+    // Язык мог сохраниться только в localStorage (старые сессии) — подхватываем его
+    let saved: Language | null = null
+    try {
+      const cookie = document.cookie
+        .split('; ')
+        .find((row) => row.startsWith('language='))
+        ?.split('=')[1]
+      const stored = localStorage.getItem('language')
+      if (cookie === 'ru' || cookie === 'en') saved = cookie
+      else if (stored === 'ru' || stored === 'en') saved = stored
+    } catch {
+      /* localStorage недоступен */
+    }
 
-    // Устанавливаем язык в состояние через setTimeout для избежания синхронного setState
-    const timer = setTimeout(() => {
-      setLanguage(savedLanguage)
-    }, 0)
-
-    return () => clearTimeout(timer)
-  }, [])
+    if (saved && saved !== language) {
+      setLanguage(saved)
+      document.documentElement.lang = saved
+    }
+  }, [language])
 
   const handleSetLanguage = (lang: Language) => {
     setLanguage(lang)
-    
-    // Сохраняем в cookies и localStorage
+    document.documentElement.lang = lang
+
+    // Сохраняем в cookies (для серверного рендера) и localStorage
     document.cookie = `language=${lang}; path=/; max-age=31536000; SameSite=Lax`
-    localStorage.setItem('language', lang)
+    try {
+      localStorage.setItem('language', lang)
+    } catch {
+      /* ignore */
+    }
   }
 
   const t = (key: string): string => {

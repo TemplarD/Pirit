@@ -1,76 +1,91 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 
-type Theme = 'light' | 'dark'
+export type Theme = 'light' | 'dark'
 
 interface ThemeContextType {
   theme: Theme
   toggleTheme: () => void
+  setTheme: (theme: Theme) => void
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('light')
+/** Сохранённый выбор пользователя (cookie → localStorage) или null. */
+function readSavedTheme(): Theme | null {
+  try {
+    const match = document.cookie.match(/(?:^|; )theme=(dark|light)/)
+    if (match) return match[1] as Theme
+    const stored = localStorage.getItem('theme')
+    if (stored === 'dark' || stored === 'light') return stored
+  } catch {
+    /* ignore */
+  }
+  return null
+}
 
+/** Применяет тему к <html>: класс для Tailwind и color-scheme для нативных контролов. */
+function applyTheme(theme: Theme) {
+  const root = document.documentElement
+  root.classList.toggle('dark', theme === 'dark')
+  root.style.colorScheme = theme
+}
+
+export function ThemeProvider({
+  children,
+  initialTheme,
+}: {
+  children: React.ReactNode
+  /** Тема из cookie, определённая на сервере (если пользователь уже выбирал) */
+  initialTheme?: Theme
+}) {
+  const [theme, setThemeState] = useState<Theme>(initialTheme ?? 'light')
+
+  // В браузере сверяемся с тем, что реально применил скрипт из <head>
+  // (он учитывает localStorage и системную prefers-color-scheme)
   useEffect(() => {
-    // Получаем тему из cookies или localStorage
-    const savedTheme = (document.cookie
-      .split('; ')
-      .find(row => row.startsWith('theme='))
-      ?.split('=')[1] || 
-      localStorage.getItem('theme') || 
-      'light') as 'light' | 'dark'
-
-    // Применяем тему к document
-    if (savedTheme === 'dark') {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
-    }
-
-    // Устанавливаем тему в состояние через setTimeout для избежания синхронного setState
-    const timer = setTimeout(() => {
-      setTheme(savedTheme)
-    }, 0)
-
-    return () => clearTimeout(timer)
+    const applied: Theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+    setThemeState(applied)
+    document.documentElement.style.colorScheme = applied
   }, [])
 
-  const toggleTheme = () => {
-    const newTheme = theme === 'light' ? 'dark' : 'light'
-    console.log('ToggleTheme:', { currentTheme: theme, newTheme })
-    
-    // Применяем класс к document немедленно
-    if (newTheme === 'dark') {
-      document.documentElement.classList.add('dark')
-      document.body.classList.add('dark')
-      console.log('Added dark class to html and body')
-    } else {
-      document.documentElement.classList.remove('dark')
-      document.body.classList.remove('dark')
-      console.log('Removed dark class from html and body')
+  const setTheme = useCallback((next: Theme) => {
+    applyTheme(next)
+    setThemeState(next)
+    try {
+      document.cookie = `theme=${next}; path=/; max-age=31536000; SameSite=Lax`
+      localStorage.setItem('theme', next)
+    } catch {
+      /* ignore */
     }
-    
-    // Проверяем, что класс применился
-    setTimeout(() => {
-      console.log('HTML classes after timeout:', document.documentElement.classList.toString())
-      console.log('Body classes after timeout:', document.body.classList.toString())
-      console.log('Computed background:', getComputedStyle(document.body).backgroundColor)
-    }, 100)
-    
-    setTheme(newTheme)
-    
-    // Сохраняем в cookies и localStorage
-    document.cookie = `theme=${newTheme}; path=/; max-age=31536000; SameSite=Lax`
-    localStorage.setItem('theme', newTheme)
-  }
+  }, [])
+
+  const toggleTheme = useCallback(() => {
+    setTheme(theme === 'light' ? 'dark' : 'light')
+  }, [theme, setTheme])
+
+  // Пока пользователь не выбрал тему сам — следим за системной (в т.ч. старые Safari)
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = (event: MediaQueryListEvent) => {
+      if (readSavedTheme()) return
+      const next: Theme = event.matches ? 'dark' : 'light'
+      applyTheme(next)
+      setThemeState(next)
+    }
+
+    if (typeof media.addEventListener === 'function') {
+      media.addEventListener('change', onChange)
+      return () => media.removeEventListener('change', onChange)
+    }
+    media.addListener?.(onChange)
+    return () => media.removeListener?.(onChange)
+  }, [])
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
+    <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>{children}</ThemeContext.Provider>
   )
 }
 

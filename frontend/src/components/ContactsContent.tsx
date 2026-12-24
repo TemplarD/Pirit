@@ -55,8 +55,8 @@ export default function ContactsContent() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             {/* Контактная информация */}
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
             >
               <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">
@@ -127,8 +127,8 @@ export default function ContactsContent() {
 
             {/* Форма обратной связи */}
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
             >
               <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">

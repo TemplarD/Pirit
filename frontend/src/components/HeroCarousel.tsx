@@ -113,8 +113,8 @@ export default function HeroCarousel() {
                   {slide.title}
                 </motion.h1>
                 <motion.p
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.4, duration: 0.5 }}
                   className="text-lg sm:text-xl text-gray-100 drop-shadow-lg max-w-xl ml-auto text-balance"
                 >

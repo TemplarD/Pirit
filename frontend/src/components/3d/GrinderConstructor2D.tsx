@@ -3,10 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
-import ThemeToggle from '@/components/ui/ThemeToggle'
-import LanguageToggle from '@/components/ui/LanguageToggle'
 import { useLanguage } from '@/contexts/LanguageContext'
-import { useSettings } from '@/contexts/SettingsContext';
 
 /** Данные приходят из /api/assembly-nodes (Prisma: AssemblyNode + Component). */
 type ComponentDto = {
@@ -92,7 +89,6 @@ function formatPrice(value: number): string {
 
 export default function GrinderConstructor2D() {
   const { t } = useLanguage()
-  const { settings, phoneHref } = useSettings()
 
   const [nodes, setNodes] = useState<AssemblyNodeDto[]>([])
   const [loading, setLoading] = useState(true)
@@ -269,57 +265,21 @@ export default function GrinderConstructor2D() {
   const hasData = nodes.length > 0
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
-      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center space-x-2">
-              <div className="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-xl">ГМ</span>
-              </div>
-              <span className="font-bold text-xl text-gray-900 dark:text-white">ГриндерМастер</span>
-            </Link>
-
-            <nav className="hidden md:flex items-center space-x-8">
-              <Link href="/sales" className="text-gray-700 dark:text-gray-300 hover:text-primary-600 font-medium">
-                {t('nav.sales')}
-              </Link>
-              <Link href="/repair" className="text-gray-700 dark:text-gray-300 hover:text-primary-600 font-medium">
-                {t('nav.repair')}
-              </Link>
-              <Link href="/constructor" className="text-primary-600 dark:text-primary-400 font-medium">
-                {t('nav.constructor')}
-              </Link>
-              <Link href="/contacts" className="text-gray-700 dark:text-gray-300 hover:text-primary-600 font-medium">
-                {t('nav.contacts')}
-              </Link>
-            </nav>
-
-            <div className="hidden md:flex items-center space-x-4">
-              <a href={phoneHref} className="text-primary-600 dark:text-primary-400 font-semibold">
-                {settings.phone}
-              </a>
-              <LanguageToggle />
-              <ThemeToggle />
-            </div>
-          </div>
-        </div>
-      </header>
-
+    <div className="flex flex-col flex-1 bg-gray-50 dark:bg-gray-900">
       <main className="flex-1 flex flex-col lg:flex-row overflow-hidden">
         {/* Холст */}
         <section className="relative flex-1 min-h-[380px] bg-gray-100 dark:bg-gray-800 overflow-hidden">
           {loading && (
             <div className="absolute inset-0 flex items-center justify-center text-gray-500 dark:text-gray-400">
-              Загружаем компоненты…
+              {t('constructor.loading')}
             </div>
           )}
 
           {!loading && !hasData && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center">
-              <p className="text-gray-700 dark:text-gray-300 font-semibold">Конструктор пока недоступен</p>
+              <p className="text-gray-700 dark:text-gray-300 font-semibold">{t('constructor.unavailable')}</p>
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                {loadError ? `Причина: ${loadError}` : 'В базе нет узлов сборки — добавьте их в админке.'}
+                {loadError ? `${t('constructor.unavailableReason')} ${loadError}` : t('constructor.noNodes')}
               </p>
             </div>
           )}
@@ -412,7 +372,7 @@ export default function GrinderConstructor2D() {
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {!hasData && !loading && (
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                Панель появится, когда в базе будут узлы и компоненты.
+                {t('constructor.panelHint')}
               </p>
             )}
 
@@ -472,14 +432,14 @@ export default function GrinderConstructor2D() {
                 disabled={!hasData || saving}
                 className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
               >
-                {saving ? 'Сохраняем…' : t('constructor.save')}
+                {saving ? t('constructor.saving') : t('constructor.save')}
               </button>
               <button
                 onClick={() => setOrderOpen((open) => !open)}
                 disabled={!hasData}
                 className="px-3 py-2 rounded-lg bg-primary-600 text-white text-sm font-semibold hover:bg-primary-700 disabled:opacity-50"
               >
-                Заказать сборку
+                {t('constructor.orderAssembly')}
               </button>
             </div>
 
@@ -496,7 +456,7 @@ export default function GrinderConstructor2D() {
                 >
                   {orderState === 'done' ? (
                     <p className="text-sm text-green-700 dark:text-green-400">
-                      Заявка отправлена — менеджер свяжется с вами.
+                      {t('constructor.requestSent')}
                     </p>
                   ) : (
                     <>
@@ -518,9 +478,9 @@ export default function GrinderConstructor2D() {
                       <label className="flex items-start gap-2 text-xs text-gray-600 dark:text-gray-400">
                         <input type="checkbox" required className="mt-0.5" />
                         <span>
-                          Согласен на обработку персональных данных согласно{' '}
+                          {t('common.consent')}{' '}
                           <Link href="/privacy" className="text-primary-600 underline">
-                            политике конфиденциальности
+                            {t('common.privacyLink')}
                           </Link>
                         </span>
                       </label>
@@ -530,7 +490,7 @@ export default function GrinderConstructor2D() {
                         disabled={orderState === 'sending'}
                         className="w-full px-3 py-2 rounded-lg bg-primary-600 text-white text-sm font-semibold hover:bg-primary-700 disabled:opacity-50"
                       >
-                        {orderState === 'sending' ? 'Отправляем…' : 'Отправить заявку'}
+                        {orderState === 'sending' ? t('constructor.sending') : t('constructor.submitRequest')}
                       </button>
                     </>
                   )}
