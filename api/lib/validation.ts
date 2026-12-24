@@ -234,4 +234,9 @@ export const settingsUpdateSchema = z.object({
   vk: z.string().trim().max(300).optional(),
   deliveryText: z.string().trim().max(2_000).optional(),
   announcement: z.string().trim().max(300).optional(),
+  stickerWarranty: z.string().trim().max(120).optional(),
+  stickerDelivery: z.string().trim().max(120).optional(),
+  stickerSupport: z.string().trim().max(120).optional(),
+  stickerPickup: z.string().trim().max(120).optional(),
+  mcpEnabled: z.boolean().optional(),
 })

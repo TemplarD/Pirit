@@ -24,6 +24,7 @@ import { dataProvider } from './dataProvider'
 import Dashboard from './Dashboard'
 import AnalyticsPage from './Analytics'
 import SettingsPage from './SettingsPage'
+import McpPage from './McpPage'
 import { 
   Edit as EditIcon,
   Delete as DeleteIcon
@@ -896,6 +897,12 @@ export default function App() {
         name="settings"
         list={SettingsPage}
         options={{ label: '⚙️ Настройки' }}
+      />
+
+      <Resource
+        name="mcp"
+        list={McpPage}
+        options={{ label: '🤖 MCP-агент' }}
       />
 
       {/* Страница аналитики */}

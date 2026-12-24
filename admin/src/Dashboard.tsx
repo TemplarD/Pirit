@@ -297,6 +297,16 @@ const Dashboard = () => {
               ⚙️ Настройки сайта
             </Button>
           </Grid>
+          <Grid item xs={12} sm={6} md={3}>
+            <Button 
+              variant="outlined" 
+              fullWidth 
+              startIcon={<PublicIcon />}
+              href="#/mcp"
+            >
+              🤖 MCP-агент
+            </Button>
+          </Grid>
         </Grid>
       </Box>
     </Box>

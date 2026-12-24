@@ -27,6 +27,10 @@ type Settings = {
   vk: string
   deliveryText: string
   announcement: string
+  stickerWarranty: string
+  stickerDelivery: string
+  stickerSupport: string
+  stickerPickup: string
 }
 
 const EMPTY: Settings = {
@@ -41,6 +45,10 @@ const EMPTY: Settings = {
   vk: '',
   deliveryText: '',
   announcement: '',
+  stickerWarranty: '',
+  stickerDelivery: '',
+  stickerSupport: '',
+  stickerPickup: '',
 }
 
 /**
@@ -163,6 +171,31 @@ export default function SettingsPage() {
                 value={values.deliveryText}
                 onChange={setField('deliveryText')}
               />
+            </Grid>
+          </Grid>
+        </CardContent>
+      </Card>
+
+      <Card variant="outlined" sx={{ mb: 2 }}>
+        <CardContent>
+          <Typography variant="subtitle1" gutterBottom>
+            Плашки под главным экраном
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Короткие подписи на белой плашке под баннером. Оставьте поле пустым, чтобы скрыть плашку.
+          </Typography>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Плашка 1 (гарантия)" fullWidth value={values.stickerWarranty} onChange={setField('stickerWarranty')} />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Плашка 2 (доставка)" fullWidth value={values.stickerDelivery} onChange={setField('stickerDelivery')} />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Плашка 3 (поддержка)" fullWidth value={values.stickerSupport} onChange={setField('stickerSupport')} />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Плашка 4 (самовывоз)" fullWidth value={values.stickerPickup} onChange={setField('stickerPickup')} />
             </Grid>
           </Grid>
         </CardContent>

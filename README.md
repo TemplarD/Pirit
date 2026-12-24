@@ -2,7 +2,7 @@
 
 > 🏭 Корпоративный сайт с интернет-магазином и 3D-конструктором гриндеров
 
-**📚 Документация:** [Архитектура](docs/ARCHITECTURE.md) | [Разработка](docs/DEVELOPMENT.md) | [Тестирование](docs/TESTING.md) | [Деплой](docs/DEPLOYMENT.md) | [Ветвление](docs/BRANCHING.md) | [Конфигурация](docs/CONFIGURATION.md)
+**📚 Документация:** [Архитектура](docs/ARCHITECTURE.md) | [Разработка](docs/DEVELOPMENT.md) | [Тестирование](docs/TESTING.md) | [Деплой](docs/DEPLOYMENT.md) | [Ветвление](docs/BRANCHING.md) | [Конфигурация](docs/CONFIGURATION.md) | [MCP-сервер для агента](docs/MCP.md)
 
 ---
 
