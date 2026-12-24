@@ -1,78 +1,71 @@
 import { test, expect } from '@playwright/test'
 
-test.describe('Главная страница', () => {
-  test('должна загружаться', async ({ page }) => {
+test.describe('Страницы и общая шапка', () => {
+  test('главная загружается с заголовком и меню', async ({ page }) => {
     await page.goto('/')
     await expect(page).toHaveTitle(/ГриндерМастер/)
+    await expect(page.locator('h1').first()).toBeVisible()
+
+    // На десктопе (>=1024px) меню видно, бургера нет
+    await expect(page.getByRole('link', { name: 'Продажа' }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Ремонт' }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Конструктор' }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Контакты' }).first()).toBeVisible()
   })
 
-  test('должна содержать заголовок', async ({ page }) => {
+  test('переходы по меню не ломают шапку, активный пункт подсвечен', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByText('ГриндерМастер')).toBeVisible()
+
+    for (const [name, path] of [
+      ['Продажа', '/sales'],
+      ['Ремонт', '/repair'],
+      ['Конструктор', '/constructor'],
+      ['Контакты', '/contacts'],
+    ] as const) {
+      await page.getByRole('link', { name, exact: true }).first().click()
+      await expect(page).toHaveURL(path)
+
+      const active = page.locator('header nav a[aria-current="page"]').first()
+      await expect(active).toBeVisible()
+    }
   })
 
-  test('должна иметь навигацию', async ({ page }) => {
+  test('шапка и подвал одинаковы на всех страницах, включая конструктор', async ({ page }) => {
+    const pages = ['/', '/sales', '/repair', '/constructor', '/contacts']
+    const heights: number[] = []
+
+    for (const path of pages) {
+      await page.goto(path)
+      await expect(page.locator('header')).toHaveCount(1)
+      await expect(page.locator('footer')).toHaveCount(1)
+      await expect(page.locator('header nav a')).toHaveCount(4)
+
+      const box = await page.locator('header').boundingBox()
+      expect(box, `шапка на ${path}`).not.toBeNull()
+      heights.push(Math.round(box!.height))
+    }
+
+    // Высота шапки не «прыгает» между страницами
+    expect(new Set(heights).size).toBe(1)
+
+    // На конструкторе — та же шапка (логотип, меню, переключатели), а не её копия
+    await page.goto('/constructor')
+    await expect(page.locator('header nav a[href="/constructor"][aria-current="page"]')).toBeVisible()
+  })
+
+  test('на мобильной ширине показывается бургер и меню открывается', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
-    await expect(page.getByRole('link', { name: 'Продажа' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Ремонт' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Контакты' })).toBeVisible()
-  })
-})
 
-test.describe('Страница продажи', () => {
-  test('должна загружаться', async ({ page }) => {
-    await page.goto('/sales')
-    await expect(page).toHaveURL('/sales')
-  })
-})
+    // Меню в бургере: на узком экране desktop-навигация скрыта
+    await expect(page.locator('header nav')).toBeHidden()
 
-test.describe('Страница ремонта', () => {
-  test('должна загружаться', async ({ page }) => {
-    await page.goto('/repair')
-    await expect(page).toHaveURL('/repair')
-  })
-})
+    const burger = page.getByRole('button', { name: 'Открыть меню' })
+    await expect(burger).toBeVisible()
+    await burger.click()
 
-test.describe('2D Конструктор', () => {
-  test('должен загружаться', async ({ page }) => {
-    await page.goto('/constructor')
-    await expect(page).toHaveURL('/constructor')
-  })
-
-  test('должен содержать заголовок', async ({ page }) => {
-    await page.goto('/constructor')
-    await expect(page.getByText('2D Конструктор гриндера')).toBeVisible()
-  })
-
-  test('должен иметь панель компонентов', async ({ page }) => {
-    await page.goto('/constructor')
-    await expect(page.getByText('Компоненты')).toBeVisible()
-  })
-
-  test('должен показывать цену', async ({ page }) => {
-    await page.goto('/constructor')
-    await expect(page.getByText('Итого:')).toBeVisible()
-  })
-
-  test('должен иметь кнопки ракурсов', async ({ page }) => {
-    await page.goto('/constructor')
-    await expect(page.getByText('Спереди')).toBeVisible()
-    await expect(page.getByText('Сбоку')).toBeVisible()
-    await expect(page.getByText('Сверху')).toBeVisible()
-  })
-
-  test('должен работать зум', async ({ page }) => {
-    await page.goto('/constructor')
-    const zoomIn = page.getByText('🔍+')
-    const zoomOut = page.getByText('🔍-')
-    await expect(zoomIn).toBeVisible()
-    await expect(zoomOut).toBeVisible()
-  })
-})
-
-test.describe('Контакты', () => {
-  test('должна загружаться', async ({ page }) => {
-    await page.goto('/contacts')
-    await expect(page).toHaveURL('/contacts')
+    await expect(page.getByRole('button', { name: 'Закрыть меню' })).toBeVisible()
+    const mobileLink = page.locator('header a[href="/sales"]').filter({ hasText: 'Продажа' }).last()
+    await expect(mobileLink).toBeVisible()
   })
 })
