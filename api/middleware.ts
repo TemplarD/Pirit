@@ -29,6 +29,51 @@ const DEFAULT_ALLOWED_ORIGINS = [
   'http://localhost:3004',
 ]
 
+// CSRF (double-submit): для изменяющих запросов, авторизованных только cookie,
+// нужен заголовок X-CSRF-Token, равный cookie csrf_token.
+const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+const CSRF_EXEMPT_PREFIXES = [
+  '/api/auth/', // вход, 2FA, привязка Telegram — до появления сессии
+  '/api/requests', // публичные формы сайта
+  '/api/orders',
+  '/api/configs',
+  '/api/analytics',
+  '/api/logs',
+  '/api/upload',
+]
+const CSRF_COOKIE = 'csrf_token'
+const CSRF_HEADER = 'x-csrf-token'
+
+function newCsrfToken(): string {
+  try {
+    return crypto.randomUUID().replace(/-/g, '')
+  } catch {
+    // крайне старый рантайм — псевдослучайный токен
+    return Math.random().toString(36).slice(2) + Date.now().toString(36)
+  }
+}
+
+/** Ставит cookie csrf_token, если её ещё нет (читается из JS для заголовка). */
+function ensureCsrfCookie(response: NextResponse, request: NextRequest): NextResponse {
+  if (request.cookies.get(CSRF_COOKIE)?.value) return response
+  response.cookies.set({
+    name: CSRF_COOKIE,
+    value: newCsrfToken(),
+    httpOnly: false,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: 60 * 60 * 24 * 30,
+  })
+  return response
+}
+
+function csrfValid(request: NextRequest): boolean {
+  const header = request.headers.get(CSRF_HEADER)
+  const cookie = request.cookies.get(CSRF_COOKIE)?.value
+  return Boolean(header && cookie && header === cookie)
+}
+
 function allowedOrigins(): string[] {
   const fromEnv = (process.env.CORS_ALLOWED_ORIGINS || '')
     .split(',')
@@ -50,13 +95,15 @@ function applySecurityHeaders(response: NextResponse, request: NextRequest): Nex
   }
 
   if (isApi) {
+    ensureCsrfCookie(response, request)
+
     const origin = request.headers.get('origin')
     if (origin && allowedOrigins().includes(origin)) {
       response.headers.set('Access-Control-Allow-Origin', origin)
       response.headers.set('Vary', 'Origin')
       response.headers.set('Access-Control-Allow-Credentials', 'true')
       response.headers.set('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS')
-      response.headers.set('Access-Control-Allow-Headers', 'Content-Type,Authorization')
+      response.headers.set('Access-Control-Allow-Headers', 'Content-Type,Authorization,X-CSRF-Token')
       response.headers.set('Access-Control-Max-Age', '600')
     }
   }
@@ -89,6 +136,23 @@ export async function middleware(request: NextRequest) {
         request
       )
     }
+  }
+
+  // CSRF (double-submit): изменяющие запросы, авторизованные только cookie
+  // (без Authorization-заголовка), обязаны прислать X-CSRF-Token = cookie csrf_token
+  if (
+    pathname.startsWith('/api') &&
+    MUTATING_METHODS.has(request.method) &&
+    request.cookies.get('admin_token')?.value &&
+    !request.headers.get('authorization') &&
+    !CSRF_EXEMPT_PREFIXES.some((prefix) => pathname.startsWith(prefix)) &&
+    !csrfValid(request)
+  ) {
+    console.warn('[security] csrf mismatch', { pathname, method: request.method })
+    return applySecurityHeaders(
+      NextResponse.json({ error: 'CSRF-токен не совпадает' }, { status: 403 }),
+      request
+    )
   }
 
   // Лимиты частоты

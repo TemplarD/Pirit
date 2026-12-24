@@ -12,6 +12,12 @@ const httpClient = async (url: string, options: any = {}) => {
   if (token) {
     options.headers.set('Authorization', `Bearer ${token}`)
   }
+
+  // CSRF для cookie-авторизованных запросов: токен из cookie csrf_token
+  const csrf = document.cookie.match(/(?:^|; )csrf_token=([^;]+)/)?.[1]
+  if (csrf) {
+    options.headers.set('X-CSRF-Token', decodeURIComponent(csrf))
+  }
   
   return fetchUtils.fetchJson(url, options)
 }
