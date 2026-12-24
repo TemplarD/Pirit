@@ -32,6 +32,7 @@ import { Tooltip } from '@mui/material'
 
 import { RichTextInput } from 'ra-input-rich-text'
 import { logCRUD, logAction } from './loggingMiddleware'
+import { ImageUploadInput, ThumbField } from './components/ImageUploadInput'
 
 // Кастомное поле с подсказкой для обрезанного текста
 const TooltipTextField = ({ source, label, ...props }: any) => {
@@ -110,6 +111,14 @@ const CustomDeleteButton = () => {
 }
 
 // Компонент для списка товаров
+/** Название категории: API отдаёт вложенный объект `category`, а не строку. */
+const CategoryNameField = () => {
+  const record = useRecordContext()
+  const category = record && record.category
+  if (!category) return <span>—</span>
+  return <span>{typeof category === 'string' ? category : category.name || '—'}</span>
+}
+
 const ProductList = () => {
   useEffect(() => {
     logAction('view_list', { resource: 'products' })
@@ -118,10 +127,11 @@ const ProductList = () => {
   return (
     <List>
       <Datagrid>
+        <ThumbField source="imageUrl" label="Фото" />
         <TextField source="name" label="Название" />
         <TextField source="slug" label="URL" />
-        <TextField source="price" label="Цена" />
-        <TextField source="category" label="Категория" />
+        <NumberField source="price" label="Цена" options={{ style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }} />
+        <CategoryNameField />
         <BooleanField source="active" label="Активен" />
         <BooleanField source="featured" label="Рекомендуемый" />
         <DateField source="createdAt" label="Создан" />
@@ -143,6 +153,7 @@ const ProductEdit = () => {
           <SelectInput optionText="name" optionValue="id" />
         </ReferenceInput>
         <RichTextInput source="description" label="Описание" fullWidth />
+        <ImageUploadInput source="imageUrl" label="Фото товара" />
         <NumberInput source="price" label="Цена (₽)" />
         <BooleanInput source="featured" label="Рекомендуемый товар" />
         <BooleanInput source="active" label="Активен" />
@@ -164,6 +175,7 @@ const ProductCreate = () => {
           <SelectInput optionText="name" optionValue="id" />
         </ReferenceInput>
         <RichTextInput source="description" label="Описание" fullWidth />
+        <ImageUploadInput source="imageUrl" label="Фото товара" />
         <NumberInput source="price" label="Цена (₽)" />
         <BooleanInput source="featured" label="Рекомендуемый товар" />
         <BooleanInput source="active" label="Активен" />
@@ -210,6 +222,7 @@ const ServiceEdit = () => {
         <RichTextInput source="description" label="Описание" fullWidth />
         <TextInput source="price" label="Цена (₽)" />
         <TextInput source="duration" label="Длительность" />
+        <TextInput source="icon" label="Иконка (эмодзи)" />
         <BooleanInput source="warranty" label="Гарантия" />
         <BooleanInput source="featured" label="Рекомендуемая услуга" />
         <BooleanInput source="active" label="Активна" />
@@ -236,6 +249,7 @@ const ServiceCreate = () => {
         <RichTextInput source="description" label="Описание" fullWidth />
         <TextInput source="price" label="Цена (₽)" />
         <TextInput source="duration" label="Длительность" />
+        <TextInput source="icon" label="Иконка (эмодзи)" />
         <BooleanInput source="warranty" label="Гарантия" />
         <BooleanInput source="featured" label="Рекомендуемая услуга" />
         <BooleanInput source="active" label="Активна" />
