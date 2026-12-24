@@ -281,10 +281,20 @@ const Dashboard = () => {
             <Button 
               variant="outlined" 
               fullWidth 
-              startIcon={<SettingsIcon />}
+              startIcon={<PublicIcon />}
               href="#/analytics"
             >
               📊 Аналитика
+            </Button>
+          </Grid>
+          <Grid item xs={12} sm={6} md={3}>
+            <Button 
+              variant="outlined" 
+              fullWidth 
+              startIcon={<SettingsIcon />}
+              href="#/settings"
+            >
+              ⚙️ Настройки сайта
             </Button>
           </Grid>
         </Grid>

@@ -220,3 +220,18 @@ export const orderStatusUpdateSchema = z.object({
   status: z.enum(['NEW', 'PROCESSING', 'SHIPPED', 'COMPLETED', 'CANCELLED']),
   comment: z.string().trim().max(2_000).optional(),
 })
+
+// Настройки сайта (PUT /api/settings) — все поля необязательные
+export const settingsUpdateSchema = z.object({
+  siteName: z.string().trim().min(1, 'Укажите название').max(120).optional(),
+  tagline: z.string().trim().max(300).optional(),
+  phone: z.string().trim().max(50).optional(),
+  email: z.string().trim().max(200).optional(),
+  address: z.string().trim().max(300).optional(),
+  hours: z.string().trim().max(200).optional(),
+  telegram: z.string().trim().max(300).optional(),
+  whatsapp: z.string().trim().max(300).optional(),
+  vk: z.string().trim().max(300).optional(),
+  deliveryText: z.string().trim().max(2_000).optional(),
+  announcement: z.string().trim().max(300).optional(),
+})

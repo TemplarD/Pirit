@@ -23,6 +23,7 @@ import {
 import { dataProvider } from './dataProvider'
 import Dashboard from './Dashboard'
 import AnalyticsPage from './Analytics'
+import SettingsPage from './SettingsPage'
 import { 
   Edit as EditIcon,
   Delete as DeleteIcon
@@ -557,17 +558,17 @@ export default function App() {
         palette: {
           mode: 'light',
           primary: {
-            main: '#1976d2',
-            light: '#42a5f5',
-            dark: '#1565c0',
+            main: '#486581',
+            light: '#829AB1',
+            dark: '#334E68',
           },
           secondary: {
-            main: '#dc004e',
-            light: '#ffab40',
-            dark: '#ba000a',
+            main: '#E8A838',
+            light: '#FFC266',
+            dark: '#CC872E',
           },
           background: {
-            default: '#fafafa',
+            default: '#F5F7FA',
             paper: '#ffffff',
           },
           text: {
@@ -587,7 +588,7 @@ export default function App() {
           ].join(','),
           h4: {
             fontWeight: 600,
-            color: '#1976d2',
+            color: '#486581',
             marginBottom: '16px',
             fontSize: '1.5rem',
           },
@@ -658,7 +659,7 @@ export default function App() {
           MuiAppBar: {
             styleOverrides: {
               root: {
-                background: 'linear-gradient(135deg, #1976d2 0%, #42a5f5 100%)',
+                background: 'linear-gradient(135deg, #486581 0%, #829AB1 100%)',
                 boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                 width: '100%',
                 maxWidth: '100vw',
@@ -738,7 +739,7 @@ export default function App() {
             styleOverrides: {
               root: {
                 '&:hover': {
-                  backgroundColor: 'rgba(25, 118, 210, 0.04)',
+                  backgroundColor: 'rgba(72, 101, 129, 0.04)',
                 },
               },
             },
@@ -778,10 +779,10 @@ export default function App() {
                   borderRadius: 6,
                   transition: 'all 0.2s ease-in-out',
                   '&:hover .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#1976d2',
+                    borderColor: '#486581',
                   },
                   '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#1976d2',
+                    borderColor: '#486581',
                     borderWidth: 2,
                   },
                 },
@@ -877,6 +878,12 @@ export default function App() {
         create={NavigationCreate}
       />
       
+      <Resource
+        name="settings"
+        list={SettingsPage}
+        options={{ label: '⚙️ Настройки' }}
+      />
+
       {/* Страница аналитики */}
       <Resource 
         name="analytics" 

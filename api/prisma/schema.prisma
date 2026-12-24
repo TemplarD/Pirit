@@ -304,6 +304,25 @@ model SeoSettings {
   @@map("seo_settings")
 }
 
+// Настройки сайта (одна запись с id = "singleton"): контакты, соцсети, тексты
+model SiteSettings {
+  id           String   @id @default("singleton")
+  siteName     String   @default("ГриндерМастер")
+  tagline      String?
+  phone        String?
+  email        String?
+  address      String?
+  hours        String?
+  telegram     String?
+  whatsapp     String?
+  vk           String?
+  deliveryText String?
+  announcement String?
+  updatedAt    DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
 // Пункты навигации сайта (шапка/футер)
 model NavigationItem {
   id        String   @id @default(cuid())
