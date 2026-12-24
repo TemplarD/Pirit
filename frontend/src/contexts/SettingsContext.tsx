@@ -16,6 +16,10 @@ export type SiteSettings = {
   vk: string
   deliveryText: string
   announcement: string
+  stickerWarranty: string
+  stickerDelivery: string
+  stickerSupport: string
+  stickerPickup: string
 }
 
 /** Значения по умолчанию — пока настройки не загрузились с API. */
@@ -31,6 +35,10 @@ const FALLBACK: SiteSettings = {
   vk: '',
   deliveryText: '',
   announcement: '',
+  stickerWarranty: 'Гарантия на работы',
+  stickerDelivery: 'Доставка по России',
+  stickerSupport: 'Приём заявок 24/7',
+  stickerPickup: 'Самовывоз в Кирове',
 }
 
 type SettingsContextValue = {

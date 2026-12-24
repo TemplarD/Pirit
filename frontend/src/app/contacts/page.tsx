@@ -26,7 +26,7 @@ export default function ContactsPage() {
       email: COMPANY.email,
       address: {
         '@type': 'PostalAddress',
-        streetAddress: COMPANY.street,
+        streetAddress: COMPANY.street || undefined,
         addressLocality: COMPANY.city,
         postalCode: COMPANY.postalCode,
         addressCountry: 'RU',

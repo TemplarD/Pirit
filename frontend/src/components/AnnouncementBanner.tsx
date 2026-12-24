@@ -42,7 +42,7 @@ export default function AnnouncementBanner() {
       aria-live="polite"
       className="fixed bottom-4 left-4 right-20 sm:right-auto sm:max-w-md z-[60]"
     >
-      <div className="flex items-start gap-3 rounded-xl bg-gray-900 text-white dark:bg-gray-800 dark:text-gray-50 ring-1 ring-white/10 shadow-2xl px-4 py-3">
+      <div className="flex items-start gap-3 rounded-xl bg-primary-900 text-white ring-1 ring-white/10 shadow-2xl px-4 py-3">
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
@@ -51,7 +51,7 @@ export default function AnnouncementBanner() {
           strokeWidth={1.8}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="mt-0.5 h-5 w-5 shrink-0 text-primary-400"
+          className="mt-0.5 h-5 w-5 shrink-0 text-accent-400"
         >
           <path d="M3 11v2a1 1 0 0 0 1 1h2l4 3V7L6 10H4a1 1 0 0 0-1 1Z" />
           <path d="M14 8.5a4.5 4.5 0 0 1 0 7" />

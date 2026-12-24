@@ -17,9 +17,9 @@ export default function SchemaMarkup({ type, data }: SchemaMarkupProps) {
       email: COMPANY.email,
       address: {
         '@type': 'PostalAddress',
-        streetAddress: COMPANY.street,
+        streetAddress: COMPANY.street || undefined,
         addressLocality: COMPANY.city,
-        addressRegion: 'Московская область',
+        addressRegion: 'Кировская область',
         postalCode: COMPANY.postalCode,
         addressCountry: COMPANY.country
       },

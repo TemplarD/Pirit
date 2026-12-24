@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
-import Preloader from '@/components/ui/Preloader'
-import HomePageWrapper from '@/components/wrappers/HomePageWrapper'
+import HomePageContent from '@/components/HomePageContent'
 import { JsonLd, SITE_NAME, SITE_URL, fetchPageSeo, metadataFromDb } from '@/lib/seo'
 import { COMPANY } from '@/lib/contacts'
 
@@ -21,7 +20,7 @@ export default function HomePage() {
     email: COMPANY.email,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: COMPANY.street,
+      streetAddress: COMPANY.street || undefined,
       addressLocality: COMPANY.city,
       postalCode: COMPANY.postalCode,
       addressCountry: 'RU',
@@ -31,11 +30,10 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <Preloader />
       <div className="min-h-screen bg-white dark:bg-gray-900">
         <Header />
         <main className="pt-16">
-          <HomePageWrapper />
+          <HomePageContent />
         </main>
         <Footer />
       </div>

@@ -4,13 +4,13 @@ import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button, Sticker } from '@/components/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useSettings } from '@/contexts/SettingsContext';
 
 const SLIDES = [
   {
     id: 1,
     titleKey: 'hero.1.title',
     subtitleKey: 'hero.1.subtitle',
-    image: 'https://images.unsplash.com/photo-1581091002940-e8c4a4fab7a7?auto=format&fit=crop&w=1600&q=80',
     ctaKey: 'hero.1.cta',
     ctaLink: '/sales',
   },
@@ -18,7 +18,6 @@ const SLIDES = [
     id: 2,
     titleKey: 'hero.2.title',
     subtitleKey: 'hero.2.subtitle',
-    image: 'https://images.unsplash.com/photo-1504384308090-c894fd958a26?auto=format&fit=crop&w=1600&q=80',
     ctaKey: 'hero.2.cta',
     ctaLink: '/repair',
   },
@@ -26,7 +25,6 @@ const SLIDES = [
     id: 3,
     titleKey: 'hero.3.title',
     subtitleKey: 'hero.3.subtitle',
-    image: 'https://images.unsplash.com/photo-1494496185014-698488412357?auto=format&fit=crop&w=1600&q=80',
     ctaKey: 'hero.3.cta',
     ctaLink: '/contacts',
   },
@@ -34,6 +32,7 @@ const SLIDES = [
 
 export default function HeroCarousel() {
   const { t } = useLanguage();
+  const { settings } = useSettings();
   const slides = SLIDES.map((slide) => ({
     ...slide,
     title: t(slide.titleKey),
@@ -65,70 +64,64 @@ export default function HeroCarousel() {
 
   return (
     <section
-      className="relative w-full h-[560px] sm:h-[680px] md:h-[760px] overflow-hidden"
+      className="relative w-full h-[520px] sm:h-[600px] md:h-[640px] overflow-hidden"
       onMouseEnter={() => setAutoplay(false)}
       onMouseLeave={() => setAutoplay(true)}
     >
-      {/* Фоновое изображение */}
+      {/* Фон: фирменный градиент + чертёжная сетка (без внешних картинок) */}
+      <div className="absolute inset-0 bg-gradient-to-br from-primary-800 via-primary-900 to-primary-950" />
       <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-1000"
+        className="absolute inset-0 opacity-[0.16]"
         style={{
-          backgroundImage: `url('${slide.image}')`,
-          backgroundPosition: 'center',
-          backgroundSize: 'cover',
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)",
+          backgroundSize: '48px 48px',
         }}
+        aria-hidden="true"
+      />
+      <div
+        className="absolute -right-24 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-accent-500/10 blur-3xl"
+        aria-hidden="true"
       />
 
-      {/* Цветной оверлей */}
-      <div className="absolute inset-0 bg-black/40" />
-
-      {/* Градиентный слой */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-900/60 via-transparent to-purple-900/40" />
-
       {/* Стикеры в углу */}
-      <div className="absolute top-6 right-6 z-10 flex gap-2">
-        <Sticker color="orange">Новинка</Sticker>
-        <Sticker color="blue">Гарантия 5 лет</Sticker>
+      <div className="absolute top-6 right-6 z-10 hidden sm:flex flex-wrap justify-end gap-2">
+        <Sticker color="accent">{t('hero.badgeNew')}</Sticker>
+        {settings.stickerWarranty && <Sticker color="light">{settings.stickerWarranty}</Sticker>}
+      </div>
+
+      {/* Водяной знак бренда справа */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute right-10 bottom-6 hidden lg:block font-display font-bold leading-none text-white/[0.06] text-[200px]"
+      >
+        ГМ
       </div>
 
       {/* Контент */}
       <div className="relative z-10 h-full flex items-center">
-        <div className="container-full">
-          <div className="max-w-2xl ml-auto mr-0 text-right space-y-6">
-            <AnimatePresence mode="wait">
+        <div className="container mx-auto px-4">
+          <div className="max-w-2xl space-y-6">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={slide.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.6, ease: 'easeOut' }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.35, ease: 'easeOut' }}
                 className="space-y-6"
               >
-                <motion.h1
-                  initial={{ scale: 0.9, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ delay: 0.2, duration: 0.5 }}
-                  className="text-4xl sm:text-5xl md:text-6xl font-display font-bold text-white drop-shadow-2xl leading-tight"
-                >
+                <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-bold text-white drop-shadow-2xl leading-tight">
                   {slide.title}
-                </motion.h1>
-                <motion.p
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4, duration: 0.5 }}
-                  className="text-lg sm:text-xl text-gray-100 drop-shadow-lg max-w-xl ml-auto text-balance"
-                >
+                </h1>
+                <p className="text-lg sm:text-xl text-gray-100/90 max-w-xl text-balance">
                   {slide.subtitle}
-                </motion.p>
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6, duration: 0.5 }}
-                  className="flex gap-4 justify-end pt-2"
-                >
+                </p>
+                <div className="flex flex-wrap gap-4 pt-2">
                   <Button
                     variant="secondary"
                     size="lg"
+                    href={slide.ctaLink}
                     icon={
                       <svg
                         className="w-5 h-5"
@@ -145,9 +138,9 @@ export default function HeroCarousel() {
                       </svg>
                     }
                   >
-                    <a href={slide.ctaLink}>{slide.cta}</a>
+                    {slide.cta}
                   </Button>
-                </motion.div>
+                </div>
               </motion.div>
             </AnimatePresence>
           </div>
@@ -166,7 +159,7 @@ export default function HeroCarousel() {
             <div
               className={`relative overflow-hidden rounded-full transition-all duration-300 ${
                 index === current
-                  ? 'w-10 h-3 bg-gradient-to-r from-blue-500 to-purple-600'
+                  ? 'w-10 h-3 bg-accent-500'
                   : 'w-3 h-3 bg-white/30 hover:bg-white/50'
               }`}
             >
@@ -186,10 +179,12 @@ export default function HeroCarousel() {
 
       {/* Кнопки навигации */}
       <motion.button
+        type="button"
+        aria-label={t('hero.prev')}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         onClick={prevSlide}
-        className="absolute left-4 sm:left-6 top-1/2 transform -translate-y-1/2 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-all duration-200 border border-white/20"
+        className="absolute left-4 sm:left-6 top-1/2 transform -translate-y-1/2 z-10 p-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm transition-all duration-200 border border-white/30"
       >
         <svg
           className="w-6 h-6 text-white"
@@ -207,10 +202,12 @@ export default function HeroCarousel() {
       </motion.button>
 
       <motion.button
+        type="button"
+        aria-label={t('hero.next')}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         onClick={nextSlide}
-        className="absolute right-4 sm:right-6 top-1/2 transform -translate-y-1/2 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-all duration-200 border border-white/20"
+        className="absolute right-4 sm:right-6 top-1/2 transform -translate-y-1/2 z-10 p-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm transition-all duration-200 border border-white/30"
       >
         <svg
           className="w-6 h-6 text-white"

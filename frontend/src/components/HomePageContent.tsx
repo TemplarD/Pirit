@@ -1,298 +1,226 @@
 'use client';
 
-import dynamic from 'next/dynamic';
-import React from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import HeroCarousel from '@/components/HeroCarousel';
 import StickerBanner from '@/components/StickerBanner';
-import { Button, GradientBackground } from '@/components/ui';
+import { Button } from '@/components/ui';
+
+const fadeUp = {
+  initial: { opacity: 0, y: 20 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true },
+};
+
+const ADVANTAGES = [
+  {
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" />
+        <path d="M9 12l2 2 4-4" />
+      </svg>
+    ),
+    titleKey: 'home.advantage.quality.title',
+    descKey: 'home.advantage.quality.desc',
+  },
+  {
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" />
+        <circle cx="7" cy="18" r="1.6" />
+        <circle cx="17" cy="18" r="1.6" />
+      </svg>
+    ),
+    titleKey: 'home.advantage.delivery.title',
+    descKey: 'home.advantage.delivery.desc',
+  },
+  {
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M8 3v4M16 3v4M3 10h18" />
+      </svg>
+    ),
+    titleKey: 'home.advantage.experience.title',
+    descKey: 'home.advantage.experience.desc',
+  },
+];
 
 export default function HomePageContent() {
   const { t } = useLanguage();
-  const { settings, phoneHref } = useSettings()
-  const ref = React.useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref });
-  const y = useTransform(scrollYProgress, [0, 1], [0, 50]);
+  const { settings, phoneHref } = useSettings();
 
   return (
     <>
       {/* Главный экран с каруселью */}
       <HeroCarousel />
 
-      {/* Декоративный фон для простора */}
-      <GradientBackground />
-
-      {/* Стикеры/батоны */}
+      {/* Плашки-преимущества (тексты из админки) */}
       <StickerBanner />
 
-      {/* Раздел "Преимущества" */}
-      <motion.section
-        ref={ref}
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        viewport={{ once: true }}
-        className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 relative"
-        style={{ y }}
-      >
-        <div className="container-full">
+      {/* Преимущества */}
+      <section className="py-16 sm:py-20">
+        <div className="container mx-auto px-4">
           <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            viewport={{ once: true }}
+            {...fadeUp}
+            transition={{ duration: 0.5 }}
             className="text-3xl sm:text-4xl font-display font-bold text-center text-gray-900 dark:text-white mb-4"
           >
             {t('home.whyTitle')}
           </motion.h2>
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            viewport={{ once: true }}
-            className="text-center text-gray-600 dark:text-gray-300 mb-16 sm:mb-20 max-w-2xl mx-auto"
+            {...fadeUp}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="text-center text-gray-600 dark:text-gray-300 mb-12 sm:mb-14 max-w-2xl mx-auto text-balance"
           >
             {t('home.whySubtitle')}
           </motion.p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
-            {[
-              {
-                icon: (
-                  <svg className="w-12 h-12 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                ),
-                title: t('home.advantage.quality.title'),
-                description: t('home.advantage.quality.desc'),
-              },
-              {
-                icon: (
-                  <svg className="w-12 h-12 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M13 10V3L4 14h7v7l9-11h-7z"
-                    />
-                  </svg>
-                ),
-                title: t('home.advantage.delivery.title'),
-                description: t('home.advantage.delivery.desc'),
-              },
-              {
-                icon: (
-                  <svg className="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                    />
-                  </svg>
-                ),
-                title: t('home.advantage.experience.title'),
-                description: t('home.advantage.experience.desc'),
-              },
-            ].map((item, index) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {ADVANTAGES.map((item, index) => (
               <motion.div
-                key={index}
+                key={item.titleKey}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.1 * index }}
+                transition={{ duration: 0.5, delay: 0.08 * index }}
                 viewport={{ once: true }}
-                whileHover={{ y: -8, scale: 1.02 }}
-                className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg hover:shadow-2xl border border-gray-100 transition-all duration-300 text-center group cursor-pointer"
+                className="group rounded-2xl p-8 text-center bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
               >
-                <div className="flex justify-center mb-6">{item.icon}</div>
-                <h3 className="text-xl font-display font-semibold text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 transition-colors">
-                  {item.title}
+                <div className="mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400">
+                  {item.icon}
+                </div>
+                <h3 className="text-lg font-display font-semibold text-gray-900 dark:text-white mb-2.5 transition-colors group-hover:text-primary-600 dark:group-hover:text-primary-400">
+                  {t(item.titleKey)}
                 </h3>
-                <p className="text-gray-600 dark:text-gray-300 leading-relaxed">{item.description}</p>
+                <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+                  {t(item.descKey)}
+                </p>
               </motion.div>
             ))}
           </div>
         </div>
-      </motion.section>
+      </section>
 
-      {/* Раздел "О компании" с изображением */}
-      <motion.section
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        viewport={{ once: true }}
-        className="py-20 sm:py-24 bg-gray-50 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
-      >
-        {/* Декоративный фон */}
-        <div
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-4v4h-4v4h4V4h4V0h4v4h4v4h4V0v4h4v4h4v4h-4v-4h-4v4h-4V8h-4v4h-4V8h-4zm-6 12V8h4v4h4V8h4v4h4v4h-4v-4h-4v4h-4v-4h-4v4H9V8h4v4h4v4H9V8h4v4zm-6 12v-4H3v4h4zm-4 0v-4h-4v4h4zm32 0v-4h-4v4h4zm-12 0v-4h-4v4h4z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-          }}
-        />
-        
-        <div className="container-full relative">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            <div className="space-y-6">
+      {/* О компании */}
+      <section className="py-16 sm:py-20 bg-gray-50 dark:bg-gray-800/40 border-y border-gray-100 dark:border-gray-800">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+            <div className="space-y-5">
               <motion.h2
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                viewport={{ once: true }}
+                {...fadeUp}
+                transition={{ duration: 0.5 }}
                 className="text-3xl sm:text-4xl font-display font-bold text-gray-900 dark:text-white"
               >
                 {t('home.aboutTitle')}
               </motion.h2>
               <motion.p
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-                viewport={{ once: true }}
-                className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed"
+                {...fadeUp}
+                transition={{ duration: 0.5, delay: 0.1 }}
+                className="text-base sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed"
               >
                 {t('home.aboutText1')}
               </motion.p>
               <motion.p
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: 0.4 }}
-                viewport={{ once: true }}
-                className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed"
+                {...fadeUp}
+                transition={{ duration: 0.5, delay: 0.15 }}
+                className="text-base sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed"
               >
                 {t('home.aboutText2')}
               </motion.p>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.5 }}
-                viewport={{ once: true }}
-              >
+              <motion.div {...fadeUp} transition={{ duration: 0.5, delay: 0.2 }}>
                 <Button
                   variant="primary"
                   size="lg"
+                  href="/contacts"
                   icon={
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M17 8l4 4m0 0l-4 4m4-4H3"
-                      />
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M17 8l4 4m0 0l-4 4m4-4H3" />
                     </svg>
                   }
                 >
-                  <a href="/contacts">{t('home.contactUs')}</a>
+                  {t('home.contactUs')}
                 </Button>
               </motion.div>
             </div>
-            <div className="relative">
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-                viewport={{ once: true }}
-                className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden border border-gray-200"
-              >
-                <img
-                  src="https://images.unsplash.com/photo-1581091002940-e8c4a4fab7a7?auto=format&fit=crop&w=800&q=80"
-                  alt="Профессиональные гриндеры"
-                  className="w-full h-auto object-cover"
-                />
-                <div className="p-6">
-                  <h3 className="text-xl font-display font-semibold text-gray-900 dark:text-white mb-2">
-                    {t('home.aboutFeatureTitle')}
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-300 text-sm">
-                    {t('home.aboutFeatureText')}
-                  </p>
+
+            <motion.div
+              {...fadeUp}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg"
+            >
+              <div className="aspect-[4/3] flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-primary-700 via-primary-800 to-primary-950 text-white">
+                <div className="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-2xl font-bold font-display">
+                  ГМ
                 </div>
-              </motion.div>
-            </div>
+                <div className="text-center">
+                  <p className="font-display text-xl font-semibold">{settings.siteName}</p>
+                  <p className="text-sm text-white/70 mt-1 max-w-xs mx-auto">{settings.tagline}</p>
+                </div>
+              </div>
+              <div className="p-6">
+                <h3 className="text-lg font-display font-semibold text-gray-900 dark:text-white mb-1.5">
+                  {t('home.aboutFeatureTitle')}
+                </h3>
+                <p className="text-sm text-gray-600 dark:text-gray-300">
+                  {t('home.aboutFeatureText')}
+                </p>
+              </div>
+            </motion.div>
           </div>
         </div>
-      </motion.section>
+      </section>
 
       {/* Призыв к действию */}
-      <motion.section
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        viewport={{ once: true }}
-        className="py-20 sm:py-24 bg-gradient-to-br from-blue-600 to-purple-700 text-white px-4 sm:px-6 lg:px-8"
-      >
-        <div className="container-full text-center">
+      <section className="relative overflow-hidden py-16 sm:py-20 bg-gradient-to-br from-primary-700 via-primary-800 to-primary-950 text-white">
+        <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-accent-500/20 blur-3xl" aria-hidden="true" />
+        <div className="container mx-auto px-4 text-center relative">
           <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            viewport={{ once: true }}
-            className="text-3xl sm:text-4xl font-display font-bold mb-6"
+            {...fadeUp}
+            transition={{ duration: 0.5 }}
+            className="text-3xl sm:text-4xl font-display font-bold mb-5"
           >
             {t('home.ctaTitle')}
           </motion.h2>
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            viewport={{ once: true }}
-            className="text-lg sm:text-xl mb-8 sm:mb-10 max-w-2xl mx-auto opacity-90"
+            {...fadeUp}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="text-base sm:text-lg mb-8 sm:mb-10 max-w-2xl mx-auto text-white/85 text-balance"
           >
             {t('home.ctaText')}
           </motion.p>
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            viewport={{ once: true }}
+            {...fadeUp}
+            transition={{ duration: 0.5, delay: 0.15 }}
             className="flex flex-col sm:flex-row gap-4 justify-center"
           >
             <Button
-              variant="ghost"
-              size="lg"
-              icon={
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M17 8l4 4m0 0l-4 4m4-4H3"
-                  />
-                </svg>
-              }
-            >
-              <a href="/contacts">Связаться с нами</a>
-            </Button>
-            <Button
               variant="secondary"
               size="lg"
+              href="/contacts"
               icon={
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                  />
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
               }
             >
-              <a href={phoneHref}>Позвонить нам</a>
+              {t('home.contactUs')}
+            </Button>
+            <Button
+              variant="ghost"
+              size="lg"
+              href={phoneHref}
+              icon={
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+              }
+            >
+              {t('home.call')}
             </Button>
           </motion.div>
         </div>
-      </motion.section>
+      </section>
     </>
   );
 }

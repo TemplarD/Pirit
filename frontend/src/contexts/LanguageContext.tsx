@@ -166,7 +166,7 @@ const translations: Translations = {
   'contacts.subtitle': { ru: 'Свяжитесь с нами для консультации или заказа оборудования', en: 'Contact us for consultation or equipment order' },
   'contacts.contactInfo': { ru: 'Контактная информация', en: 'Contact Information' },
   'contacts.address': { ru: 'Адрес', en: 'Address' },
-  'contacts.addressText': { ru: '115088, Москва, Промышленная ул., 15', en: '115088, Moscow, Promyshlennaya St., 15' },
+  'contacts.addressText': { ru: '610000, Киров', en: '610000, Kirov' },
   'contacts.office': { ru: 'Бизнес-центр "Промышленный", офис 305', en: '"Promyshlenny" Business Center, Office 305' },
   'contacts.tel': { ru: 'Телефон', en: 'Phone' },
   'contacts.multiChannel': { ru: 'Многоканальный, с 9:00 до 18:00', en: 'Multi-channel, from 9:00 to 18:00' },
@@ -238,6 +238,11 @@ const translations: Translations = {
   'cart.errorOrder': { ru: 'Не удалось оформить заказ', en: 'Could not place the order' },
   'cart.errorSending': { ru: 'Ошибка отправки', en: 'Sending failed' },
 
+  // Герой
+  'hero.badgeNew': { ru: 'Новинка', en: 'New' },
+  'hero.prev': { ru: 'Предыдущий слайд', en: 'Previous slide' },
+  'hero.next': { ru: 'Следующий слайд', en: 'Next slide' },
+
   // Переключатель темы
   'theme.toDark': { ru: 'Переключить на тёмную тему', en: 'Switch to dark theme' },
   'theme.toLight': { ru: 'Переключить на светлую тему', en: 'Switch to light theme' },
@@ -282,7 +287,7 @@ const translations: Translations = {
   'home.whyTitle': { ru: 'Почему выбирают нас', en: 'Why choose us' },
   'home.whySubtitle': { ru: 'Профессиональные гриндеры с гарантией качества, быстрый ремонт и доставка по всей России', en: 'Professional grinders with a quality guarantee, fast repairs and delivery across Russia' },
   'home.advantage.quality.title': { ru: 'Гарантия качества', en: 'Quality guarantee' },
-  'home.advantage.quality.desc': { ru: 'Все оборудование проходит строгий контроль качества перед отправкой. Гарантия до 5 лет на все модели.', en: 'Every machine passes strict quality control before shipping. Up to 5 years warranty on all models.' },
+  'home.advantage.quality.desc': { ru: 'Все оборудование проходит строгий контроль качества перед отправкой. Условия гарантии зависят от модели и услуги.', en: 'Every machine passes strict quality control before shipping. Warranty terms depend on the model and service.' },
   'home.advantage.delivery.title': { ru: 'Быстрая доставка', en: 'Fast delivery' },
   'home.advantage.delivery.desc': { ru: 'Доставка по России в течение 3-5 дней. Профессиональная установка на месте от наших специалистов.', en: 'Delivery across Russia within 3-5 days. Professional on-site installation by our specialists.' },
   'home.advantage.experience.title': { ru: 'Опыт 15 лет', en: '15 years of experience' },
